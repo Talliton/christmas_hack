@@ -1,4 +1,4 @@
-# AGENTS.md: a playable map of AI tools
+# PLAN.md: a playable map of AI tools
 
 This file is the single source of truth for coding agents building this project. Part 1 says what we are building and why. Part 2 says how to build it, task by task. Read all of Part 1 before your first task: most judgement calls in Part 2 are settled by it.
 
