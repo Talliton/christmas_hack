@@ -1,5 +1,89 @@
 ---
-// Owned by P3. Replace this placeholder.
+import OutpostModel from './OutpostModel';
+
+const outposts = 'https://docs.devin.ai/cloud/outposts/overview';
+const integration = 'https://modal.com/docs/devin';
+const wizard = 'https://modal-devin.mintlify.app/tutorials/create-an-outpost';
+const workspace = 'https://modal-devin.mintlify.app/tutorials/custom-workspace';
 ---
 <h1>Use Devin and Modal together</h1>
-<p>P3 is building this page.</p>
+<p>Run a Devin task in a workspace you configure on Modal instead of Devin’s default machine.</p>
+
+<OutpostModel client:load />
+
+<h2>Which tool does what?</h2>
+<dl class="roles">
+  <div>
+    <dt><a href="/tools/devin/">Devin</a> plans the work</dt>
+    <dd>
+      Devin Cloud takes your task and decides what to do.
+      An <a href={outposts}>outpost</a> gives its sessions a named <a href="/concepts/#queue">queue</a> to wait in.
+    </dd>
+  </div>
+  <div>
+    <dt><a href="/tools/modal/">Modal</a> runs the work</dt>
+    <dd>
+      A Modal app watches the queue.
+      In an isolated <a href="/concepts/#sandbox">sandbox</a>, a worker runs commands, edits files, and accesses your code.
+      <a href={integration}>Modal integration docs</a>
+    </dd>
+  </div>
+</dl>
+
+<h2>Before you set up a real outpost</h2>
+<p>
+  <a href={`${outposts}#limitations`}>Devin’s docs</a> list Outposts on <strong>Pro, Max, and Teams</strong>.
+  Dedicated Tenant deployments can also use Outposts, but the feature is off by default.
+</p>
+<p>
+  The <a href={`${integration}#requirements`}>Modal setup</a> also requires a Devin organization with Outposts enabled
+  and an admin-scoped Enterprise service user key.
+  That key is a separate requirement from Outposts plan availability.
+  You’ll need a Modal account, uv, and Python 3.11 or newer.
+</p>
+
+<h2>Set it up in order</h2>
+<ol class="setup-steps">
+  <li>
+    From the project that will own the outpost, start the <a href={wizard}>setup wizard</a>.
+    <pre><code>uvx modal-devin init</code></pre>
+  </li>
+  <li>
+    Configure Modal if prompted, name the outpost, and enter the Devin key in the wizard.
+    Let it store the key as a Modal <a href="/concepts/#secret">Secret</a>, not in your code.
+  </li>
+  <li>
+    Accept the deploy prompt to start the generated Modal app.
+    Use <a href={workspace}>Modal’s workspace guide</a> if your task needs extra tools or project files.
+  </li>
+  <li>
+    In <a href={`${outposts}#starting-sessions-on-an-outpost`}>Devin Cloud</a>, start a session.
+    Select the outpost under <strong>Configuration → Virtual environment</strong>, then send your task.
+  </li>
+  <li>
+    Try asking Devin to run a test from your project and report the result.
+    <a href="https://modal-devin.mintlify.app/guides/operate-a-worker">Check the Modal app’s logs</a> to see whether the session ran there.
+  </li>
+</ol>
+
+<p class="checked">Docs checked on 16 December 2026. The live setup was not run.</p>
+
+<style>
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+  }
+  .roles div {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .roles div:first-child { background: var(--devin-soft); }
+  .roles div:last-child { background: var(--modal-soft); }
+  dt { font-weight: 600; }
+  dd { margin: 4px 0 0; }
+  .setup-steps { padding-inline-start: 24px; }
+  .setup-steps li + li { margin-top: 12px; }
+  .checked { color: var(--muted); margin-top: 32px; }
+</style>
