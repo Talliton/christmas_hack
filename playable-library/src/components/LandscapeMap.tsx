@@ -34,8 +34,6 @@ interface LineGeometry {
   to: string;
   label: string;
   path: string;
-  midX: number;
-  midY: number;
   active: boolean;
   dimmed: boolean;
 }
@@ -47,7 +45,6 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<string>('all');
   const [openLayerInfo, setOpenLayerInfo] = useState<LayerId | null>(null);
-  const [hoveredConnection, setHoveredConnection] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -61,7 +58,6 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
     [activePreset]
   );
 
-  // Measure node positions inside canvas for crisp SVG connection curves
   const measure = useCallback(() => {
     const container = canvasRef.current;
     if (!container) return;
@@ -97,7 +93,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
     };
   }, [measure, openLayerInfo, activePreset]);
 
-  // Determine which tools are highlighted right now
+  // Highlighted tools (hovered tool + its direct stack partners, or active preset)
   const highlightedToolIds = useMemo(() => {
     if (hoveredTool) {
       const set = new Set<string>([hoveredTool]);
@@ -113,14 +109,12 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
     return null;
   }, [hoveredTool, preset]);
 
-  // Build SVG bezier paths between connected nodes
   const lines: LineGeometry[] = useMemo(() => {
     return CONNECTIONS.map((conn) => {
       const a = nodeBoxes[conn.from];
       const b = nodeBoxes[conn.to];
       if (!a || !b) return null;
 
-      // Determine anchor points depending on relative vertical/horizontal position
       const aCenter: Point = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
       const bCenter: Point = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
 
@@ -128,30 +122,18 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
       let end: Point;
       let path: string;
 
-      const sameRow = Math.abs(aCenter.y - bCenter.y) < 36;
+      const sameRow = Math.abs(aCenter.y - bCenter.y) < 32;
       if (sameRow) {
         const leftToRight = aCenter.x < bCenter.x;
-        start = {
-          x: leftToRight ? a.x + a.w : a.x,
-          y: aCenter.y,
-        };
-        end = {
-          x: leftToRight ? b.x : b.x + b.w,
-          y: bCenter.y,
-        };
+        start = { x: leftToRight ? a.x + a.w : a.x, y: aCenter.y };
+        end = { x: leftToRight ? b.x : b.x + b.w, y: bCenter.y };
         const dx = Math.abs(end.x - start.x) * 0.4;
         path = `M ${start.x} ${start.y} C ${start.x + (leftToRight ? dx : -dx)} ${start.y - 18}, ${end.x + (leftToRight ? -dx : dx)} ${end.y - 18}, ${end.x} ${end.y}`;
       } else {
         const aAboveB = aCenter.y < bCenter.y;
-        start = {
-          x: aCenter.x,
-          y: aAboveB ? a.y + a.h : a.y,
-        };
-        end = {
-          x: bCenter.x,
-          y: aAboveB ? b.y : b.y + b.h,
-        };
-        const dy = Math.max(32, Math.abs(end.y - start.y) * 0.48);
+        start = { x: aCenter.x, y: aAboveB ? a.y + a.h : a.y };
+        end = { x: bCenter.x, y: aAboveB ? b.y : b.y + b.h };
+        const dy = Math.max(28, Math.abs(end.y - start.y) * 0.48);
         const c1y = aAboveB ? start.y + dy : start.y - dy;
         const c2y = aAboveB ? end.y - dy : end.y + dy;
         path = `M ${start.x} ${start.y} C ${start.x} ${c1y}, ${end.x} ${c2y}, ${end.x} ${end.y}`;
@@ -164,7 +146,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
         preset.toolIds.length > 0 &&
         preset.toolIds.includes(conn.from) &&
         preset.toolIds.includes(conn.to);
-      const active = activeByHover || activeByPreset || hoveredConnection === conn.id;
+      const active = activeByHover || activeByPreset;
       const dimmed =
         (hoveredTool !== null && !activeByHover) ||
         (hoveredTool === null && preset.toolIds.length > 0 && !activeByPreset);
@@ -175,15 +157,12 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
         to: conn.to,
         label: conn.label,
         path,
-        midX: (start.x + end.x) / 2,
-        midY: (start.y + end.y) / 2,
         active,
         dimmed,
       };
     }).filter((x): x is LineGeometry => x !== null);
-  }, [nodeBoxes, hoveredTool, preset, hoveredConnection]);
+  }, [nodeBoxes, hoveredTool, preset]);
 
-  // Connections relevant to currently hovered tool
   const activeConnections = useMemo(() => {
     if (hoveredTool) {
       return CONNECTIONS.filter(
@@ -202,22 +181,21 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-10 pb-20">
-      {/* Editorial Hero */}
-      <section className="max-w-3xl mb-10">
+      {/* Crisp Geometric Hero */}
+      <section className="max-w-3xl mb-9">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200/90 text-[11px] font-medium text-zinc-600 shadow-tactile mb-5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-node-pulse" />
-          Interactive AI Stack Museum · 6 Playable Models · No account needed
+          32 AI tools · 5 layers · 6 interactive playable models
         </div>
 
-        <h1 className="font-editorial text-4xl sm:text-6xl tracking-tight text-zinc-950 leading-[1.06] mb-4">
+        <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-zinc-950 leading-[1.08] mb-4">
           Understand every AI tool by{' '}
-          <span className="italic text-zinc-600">playing with it.</span>
+          <span className="text-zinc-500">playing with it.</span>
         </h1>
 
-        <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-2xl">
-          Every tool sits on a shared map of the stack. Lines connect tools that pair well
-          together. Click any icon to operate a live simulation in 30 seconds, then build
-          something real in 15 minutes.
+        <p className="text-base text-zinc-600 leading-relaxed max-w-2xl">
+          Move your cursor over any icon to see what it is and what pairs with it. Click any
+          tool to try a simple 30-second simulation—no account needed.
         </p>
       </section>
 
@@ -258,21 +236,21 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         ) : (
-          <div className="text-xs text-zinc-500 flex items-center gap-2 whitespace-nowrap">
+          <div className="text-xs text-zinc-500 flex items-center gap-3 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-950" />
-              Playable ready
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              Playable model ready
             </span>
             <span className="text-zinc-300">·</span>
-            <span>Hover to trace pairings</span>
+            <span>Hover icons to reveal names</span>
           </div>
         )}
       </div>
 
-      {/* Main Interactive Visual Canvas */}
+      {/* Main Interactive Visual Canvas — Sculpted Icon-Only Constellation */}
       <div
         ref={canvasRef}
-        className="relative rounded-3xl border border-zinc-200/90 bg-white bg-dot-grid p-4 sm:p-7 shadow-museum overflow-hidden"
+        className="relative rounded-3xl border border-zinc-200/90 bg-white bg-dot-grid p-5 sm:p-8 shadow-museum overflow-visible"
       >
         {/* SVG Connections Overlay */}
         <svg
@@ -281,24 +259,16 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
           className="pointer-events-none absolute inset-0 z-10 overflow-visible"
           aria-hidden="true"
         >
-          <defs>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2" result="blur" />
-              <feComposite in="SourceGraphic" in2="blur" operator="over" />
-            </filter>
-          </defs>
           {lines.map((line) => (
             <g key={line.id}>
-              {/* Base curve */}
               <path
                 d={line.path}
                 fill="none"
                 stroke={line.active ? '#09090B' : '#D4D4D8'}
-                strokeWidth={line.active ? 2 : 1.2}
-                strokeOpacity={line.dimmed ? 0.14 : line.active ? 0.85 : 0.55}
+                strokeWidth={line.active ? 2 : 1.15}
+                strokeOpacity={line.dimmed ? 0.12 : line.active ? 0.9 : 0.5}
                 className="transition-all duration-300"
               />
-              {/* Animated directional pulse on active connections */}
               {line.active && (
                 <path
                   d={line.path}
@@ -313,8 +283,8 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
           ))}
         </svg>
 
-        {/* Five Stack Layers */}
-        <div className="relative z-20 flex flex-col gap-6 sm:gap-8">
+        {/* Five Stack Layers with Pure Icon Tiles */}
+        <div className="relative z-20 flex flex-col gap-7 sm:gap-9">
           {LAYERS.map((layer) => {
             const layerTools = TOOLS.filter((t) => t.layer === layer.id);
             const isInfoOpen = openLayerInfo === layer.id;
@@ -322,7 +292,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
             return (
               <div
                 key={layer.id}
-                className="grid grid-cols-1 lg:grid-cols-[185px_1fr] gap-3 sm:gap-4 items-center"
+                className="grid grid-cols-1 md:grid-cols-[205px_1fr] gap-3 sm:gap-6 items-center"
               >
                 {/* Layer Label Column */}
                 <div className="flex flex-col items-start">
@@ -348,7 +318,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                   </span>
 
                   {isInfoOpen && (
-                    <div className="animate-fade-in mt-2 ml-0 lg:ml-6 p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600 leading-relaxed relative">
+                    <div className="animate-fade-in mt-2 ml-0 md:ml-6 p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600 leading-relaxed relative z-40">
                       <button
                         type="button"
                         onClick={() => setOpenLayerInfo(null)}
@@ -362,67 +332,87 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                   )}
                 </div>
 
-                {/* Tool Icon Nodes Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                {/* Icon-Only Nodes Row (names reveal smoothly on hover) */}
+                <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                   {layerTools.map((tool) => {
                     const isHighlighted =
                       highlightedToolIds === null || highlightedToolIds.has(tool.id);
                     const isDirectlyHovered = hoveredTool === tool.id;
+                    const isConnectedPartner =
+                      hoveredTool !== null &&
+                      hoveredTool !== tool.id &&
+                      highlightedToolIds?.has(tool.id);
+                    const isPresetSelected =
+                      hoveredTool === null &&
+                      preset.toolIds.length > 0 &&
+                      preset.toolIds.includes(tool.id);
 
                     return (
-                      <button
-                        key={tool.id}
-                        ref={(el) => {
-                          nodeRefs.current[tool.id] = el;
-                        }}
-                        type="button"
-                        onMouseEnter={() => setHoveredTool(tool.id)}
-                        onMouseLeave={() => setHoveredTool(null)}
-                        onFocus={() => setHoveredTool(tool.id)}
-                        onBlur={() => setHoveredTool(null)}
-                        onClick={() => onSelectTool(tool.id)}
-                        className={`group relative flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border bg-white text-left transition-all duration-200 cursor-pointer w-full ${
-                          isDirectlyHovered
-                            ? 'border-zinc-950 shadow-museum-hover -translate-y-0.5 ring-1 ring-zinc-950/10'
-                            : isHighlighted
-                            ? 'border-zinc-200/90 hover:border-zinc-400 shadow-tactile'
-                            : 'border-zinc-200/60 opacity-35'
-                        }`}
-                      >
-                        {/* Expressive Icon Tile */}
-                        <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                      <div key={tool.id} className="relative">
+                        <button
+                          ref={(el) => {
+                            nodeRefs.current[tool.id] = el;
+                          }}
+                          type="button"
+                          aria-label={`${tool.name} — ${tool.shortRole}`}
+                          onMouseEnter={() => setHoveredTool(tool.id)}
+                          onMouseLeave={() => setHoveredTool(null)}
+                          onFocus={() => setHoveredTool(tool.id)}
+                          onBlur={() => setHoveredTool(null)}
+                          onClick={() => onSelectTool(tool.id)}
+                          className={`group relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-2xl border flex items-center justify-center transition-all duration-200 cursor-pointer ${
                             isDirectlyHovered
-                              ? 'bg-zinc-950 text-white border-zinc-950'
-                              : tool.hasPlayableModel
-                              ? 'bg-zinc-50 text-zinc-900 border-zinc-200/80 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950'
-                              : 'bg-zinc-50/70 text-zinc-600 border-zinc-200/60 group-hover:bg-zinc-100 group-hover:text-zinc-900'
+                              ? 'bg-zinc-950 text-white border-zinc-950 shadow-museum-hover -translate-y-1 scale-105 ring-4 ring-zinc-950/10'
+                              : isConnectedPartner || isPresetSelected
+                              ? 'bg-white text-zinc-950 border-zinc-900 shadow-museum'
+                              : isHighlighted
+                              ? 'bg-white text-zinc-800 border-zinc-200/90 hover:border-zinc-400 shadow-tactile'
+                              : 'bg-white/80 text-zinc-400 border-zinc-200/50 opacity-30'
                           }`}
                         >
-                          <ToolIcon toolId={tool.id} className="w-[18px] h-[18px]" />
-                        </div>
+                          <ToolIcon toolId={tool.id} className="w-6 h-6" />
 
-                        {/* Label + Role */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-semibold text-zinc-950 truncate">
-                              {tool.name}
-                            </span>
-                            {tool.hasPlayableModel && (
-                              <span
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-zinc-950 text-white text-[9px] font-medium uppercase tracking-wider shrink-0"
-                                title="Interactive playable model available"
-                              >
-                                <Play className="w-2 h-2 fill-current" />
-                                Play
-                              </span>
-                            )}
+                          {/* Subtle emerald dot for playable models */}
+                          {tool.hasPlayableModel && (
+                            <span
+                              className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full transition-transform ${
+                                isDirectlyHovered
+                                  ? 'bg-emerald-400 scale-110'
+                                  : 'bg-emerald-500'
+                              }`}
+                              title="Playable model ready"
+                            />
+                          )}
+                        </button>
+
+                        {/* Floating Name + Role Tooltip on Cursor Hover */}
+                        {isDirectlyHovered && (
+                          <div
+                            role="tooltip"
+                            className="animate-fade-in pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 z-50 whitespace-nowrap rounded-xl bg-zinc-950 text-white px-3 py-2 shadow-museum-hover"
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-semibold">{tool.name}</span>
+                              {tool.hasPlayableModel && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-medium uppercase tracking-wider">
+                                  <Play className="w-2 h-2 fill-current" />
+                                  Play
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 mt-0.5">
+                              {tool.shortRole}
+                            </div>
                           </div>
-                          <span className="block text-[11px] text-zinc-500 truncate mt-0.5">
-                            {tool.shortRole}
-                          </span>
-                        </div>
-                      </button>
+                        )}
+
+                        {/* Subtle mini-label on connected partner icons when tracing */}
+                        {(isConnectedPartner || isPresetSelected) && !isDirectlyHovered && (
+                          <div className="animate-fade-in pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 whitespace-nowrap rounded-md bg-white/95 border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-800 shadow-xs">
+                            {tool.name}
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
@@ -431,12 +421,12 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
           })}
         </div>
 
-        {/* Live Connection Inspector Strip inside bottom of canvas */}
-        <div className="relative z-20 mt-7 pt-4 border-t border-zinc-100 min-h-[54px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Live Connection Inspector Strip */}
+        <div className="relative z-20 mt-8 pt-4 border-t border-zinc-100 min-h-[48px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {focusedTool ? (
             <>
               <div className="flex items-start sm:items-center gap-2.5 text-xs">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-950 text-white font-medium shrink-0">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-950 text-white font-medium shrink-0">
                   <Link2 className="w-3 h-3" />
                   {focusedTool.name}
                 </span>
@@ -447,30 +437,25 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                 </span>
               </div>
               <span className="text-[11px] font-medium text-zinc-900 shrink-0">
-                Click to open {focusedTool.hasPlayableModel ? 'playable model →' : 'quick guide →'}
+                Click icon to open {focusedTool.hasPlayableModel ? 'playable model →' : 'quick guide →'}
               </span>
             </>
           ) : preset.toolIds.length > 0 ? (
-            <>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600">
-                <span className="font-semibold text-zinc-950">{preset.name}:</span>
-                {activeConnections.map((c) => (
-                  <span
-                    key={c.id}
-                    onMouseEnter={() => setHoveredConnection(c.id)}
-                    onMouseLeave={() => setHoveredConnection(null)}
-                    className="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px]"
-                  >
-                    {c.label}
-                  </span>
-                ))}
-              </div>
-            </>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600">
+              <span className="font-semibold text-zinc-950">{preset.name}:</span>
+              {activeConnections.map((c) => (
+                <span
+                  key={c.id}
+                  className="px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 text-[11px]"
+                >
+                  {c.label}
+                </span>
+              ))}
+            </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between w-full gap-2 text-xs text-zinc-500">
               <span>
-                Tip: Hover any tool to trace what stacks with it, or click a layer title (01–05) to
-                learn what that layer is for.
+                Move your cursor over any icon to reveal its name and trace what pairs with it.
               </span>
               <span className="font-mono-code text-[11px] text-zinc-400">
                 {TOOLS.length} tools · {CONNECTIONS.length} stack pairings
@@ -487,7 +472,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
             <p className="text-[11px] font-medium uppercase tracking-widest text-zinc-400 mb-1.5">
               Start playing in 30 seconds
             </p>
-            <h2 className="font-editorial text-3xl text-zinc-950">
+            <h2 className="font-editorial text-2xl sm:text-3xl text-zinc-950">
               Featured playable models
             </h2>
           </div>
@@ -496,7 +481,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
             onClick={() => onSelectSetup('devin-on-modal')}
             className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 transition-colors cursor-pointer"
           >
-            See how Devin & Modal pair together
+            See how Devin &amp; Modal pair together
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

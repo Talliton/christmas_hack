@@ -1,7 +1,16 @@
 export interface TutorialStep {
   title: string;
   body: string;
+  visualTag: string;
   termIds?: string[];
+}
+
+export interface VisualComparison {
+  title: string;
+  leftLabel: string;
+  leftText: string;
+  rightLabel: string;
+  rightText: string;
 }
 
 export interface QuizQuestion {
@@ -14,6 +23,7 @@ export interface QuizQuestion {
 
 export interface RealBuild {
   title: string;
+  whatYouBuild: string;
   duration: string;
   costUpfront: string;
   prerequisites: string[];
@@ -29,8 +39,10 @@ export interface RealBuild {
 export interface ToolGuide {
   toolId: string;
   tutorialSteps: TutorialStep[];
+  visualComparison: VisualComparison;
   quiz: QuizQuestion[];
   inYourStack: {
+    flowChain: string[];
     howToConnect: string;
     costSummary: string;
     whereItBreaks: string[];
@@ -45,89 +57,97 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     toolId: 'modal',
     tutorialSteps: [
       {
-        title: 'Write normal Python with one decorator',
-        body: 'You do not configure servers or write Dockerfiles by hand. You add @app.function() above a Python function and declare the libraries and GPU it needs.',
+        visualTag: 'Step 1 · Write',
+        title: 'Write a normal Python function',
+        body: 'No server setup needed. Add one line (@app.function) above your Python function to tell Modal it should run in the cloud.',
         termIds: ['container', 'gpu'],
       },
       {
-        title: 'Modal builds and caches your container image',
-        body: 'The first time you run or deploy, Modal packages your dependencies into a fast-booting container image and stores it in the cloud.',
-        termIds: ['container', 'deployment'],
+        visualTag: 'Step 2 · Run',
+        title: 'Modal wakes a cloud machine on demand',
+        body: 'When someone sends a photo or audio clip, Modal wakes up a fresh cloud computer (with a GPU if you asked for one) in seconds.',
+        termIds: ['serverless', 'cold-start'],
       },
       {
-        title: 'Scale up on demand, scale to zero when idle',
-        body: 'When a request arrives, Modal starts a container (or 50 in parallel). Once traffic stops for your scaledown_window, containers shut off so billing drops to $0.',
-        termIds: ['serverless', 'cold-start', 'autoscaling'],
+        visualTag: 'Step 3 · Sleep',
+        title: 'Turns off automatically when idle',
+        body: 'Once the job finishes and traffic stops, Modal shuts the machine down—so you pay $0 overnight.',
+        termIds: ['autoscaling'],
       },
     ],
+    visualComparison: {
+      title: 'Why people pick Modal over renting a regular cloud server',
+      leftLabel: 'Traditional cloud server',
+      leftText: 'You rent a GPU 24/7 (~$300+/mo), install Linux drivers yourself, and pay even while nobody visits your app.',
+      rightLabel: 'Modal (serverless)',
+      rightText: 'Add 1 line of Python. Pay only for the 2 seconds your code runs (~$0.001), and $0.00 while asleep.',
+    },
     quiz: [
       {
         id: 'modal-q1',
-        question: 'Your first API call takes 3.5 seconds, while the second call takes 0.4 seconds. Which setting eliminates that first-call wait?',
+        question: 'Your photo app takes 3 seconds to start on the very first upload. Which setting makes it instant?',
         options: [
-          'Increase scaledown_window to 10 seconds',
-          'Set min_containers=1 on @app.function()',
-          'Remove the gpu parameter',
+          'Set min_containers=1 so one machine stays awake',
+          'Turn off the GPU',
+          'Restart your laptop',
         ],
-        correctIndex: 1,
-        explanation: 'Setting min_containers=1 keeps one warm container booted and waiting in memory so the first request skips the cold start.',
+        correctIndex: 0,
+        explanation: 'Setting min_containers=1 keeps one warm machine ready so the first user never waits for a cold start.',
       },
       {
         id: 'modal-q2',
-        question: 'With min_containers=0, what do you pay overnight when nobody calls your Modal GPU function?',
+        question: 'With min_containers=0, what do you pay overnight when nobody uses your app?',
         options: [
-          'Full hourly GPU rent until you manually stop it',
-          'Half price for standby compute',
-          '$0.00 — Modal scales all the way down to zero',
+          'Full hourly GPU price',
+          '$0.00 — Modal puts machines to sleep',
+          'Half price for standby',
         ],
-        correctIndex: 2,
-        explanation: 'Modal is serverless and bills per active second. When scaled to zero, compute billing stops completely.',
+        correctIndex: 1,
+        explanation: 'Modal only bills for active seconds. When zero machines are running, your bill is $0.00.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Expose any function as an HTTPS URL with @modal.fastapi_endpoint(), or call it from another Python service via modal.Function.from_name().',
-      costSummary: 'Free Starter plan includes $30/month in compute credits. Beyond that, you pay strictly per active CPU/GPU second (e.g., T4 GPU is fractions of a cent per second).',
+      flowChain: ['Your Website (Vercel)', 'Sends photo/audio', 'Modal Cloud GPU', 'Returns result in 1s'],
+      howToConnect: 'Add @modal.fastapi_endpoint() to get a simple web link (URL) that any website or app can call.',
+      costSummary: '$30/month free credits every month. After that, you pay only per active second (pennies for small apps).',
       whereItBreaks: [
-        'Forgetting to bake large model weights into the image or a Modal Volume causes slow cold starts on every wake-up.',
-        'Leaving min_containers=1 on an expensive A100 GPU for a side project quietly burns credits 24/7.',
-        'Forgetting to add API keys via Modal Secrets instead of hardcoding them in Python.',
+        'Leaving min_containers=1 on a big GPU for a side project—it stays awake 24/7 and uses up your free credits.',
+        'Pasting secret API keys straight into your Python file instead of saving them in Modal Secrets.',
       ],
-      dayToDay: 'Test changes live with `modal run app.py`, ship permanent endpoints with `modal deploy app.py`, and inspect container logs in the Modal dashboard.',
-      chooseElsewhere: 'If you are hosting a React/Next.js frontend or simple JavaScript API without GPUs, Vercel is simpler and faster to set up.',
+      dayToDay: 'Test changes with `modal run app.py`, publish your live link with `modal deploy app.py`.',
+      chooseElsewhere: 'If you are just building a normal website (buttons, pages, forms) with no Python or GPUs, use Vercel instead.',
     },
     realBuild: {
-      title: 'Deploy your first serverless Python endpoint on Modal',
-      duration: '~12 minutes',
-      costUpfront: '$0 (well within Modal’s $30/month free tier)',
-      prerequisites: [
-        'Python 3.10+ installed on your computer',
-        'A free Modal account (no credit card required to start)',
-      ],
+      title: 'Put a live "Hello" Python link on the internet',
+      whatYouBuild: 'A real cloud web link (`https://...modal.run/?name=Alina`) that greets anyone by name and costs $0 when idle.',
+      duration: '~10 minutes',
+      costUpfront: '$0 (inside Modal’s $30/month free tier)',
+      prerequisites: ['Python installed on your computer', 'A free Modal account (no card needed)'],
       steps: [
         {
-          title: 'Install Modal and authenticate',
-          detail: 'Install the Python CLI and open the one-click browser login.',
+          title: 'Install Modal & sign in',
+          detail: 'Run this once in your terminal—it opens your browser to log in:',
           command: 'pip install modal && modal setup',
         },
         {
-          title: 'Create hello_modal.py',
-          detail: 'Save this 12-line file that runs in the cloud and exposes a live web endpoint.',
+          title: 'Save this 7-line file as hello.py',
+          detail: 'This is a complete cloud web app—no server setup required:',
           code: `import modal
 
-app = modal.App("my-first-modal-app")
+app = modal.App("my-first-link")
 
 @app.function()
 @modal.fastapi_endpoint(method="GET")
-def greet(name: str = "world"):
-    return {"message": f"Hello {name}, running serverless on Modal!"}`,
+def greet(name: str = "friend"):
+    return {"message": f"Hi {name}! This ran in the cloud on Modal."}`,
         },
         {
-          title: 'Deploy to a live HTTPS URL',
-          detail: 'Modal builds the container and prints your live endpoint URL.',
-          command: 'modal deploy hello_modal.py',
+          title: 'Publish your live link',
+          detail: 'Modal prints a real HTTPS link you can open right away:',
+          command: 'modal deploy hello.py',
         },
       ],
-      verifyCheck: 'Open the printed `https://...modal.run/?name=Alina` URL in your browser and confirm you see the JSON greeting.',
+      verifyCheck: 'Click the printed link and add `?name=YourName` at the end—you should see your custom greeting!',
     },
   },
 
@@ -135,84 +155,75 @@ def greet(name: str = "world"):
     toolId: 'devin',
     tutorialSteps: [
       {
-        title: 'Write a crisp brief with acceptance criteria',
-        body: 'Tell Devin the goal, which files or pages matter, and how it can verify the result. Good specs save more time than any other step.',
+        visualTag: 'Step 1 · Brief',
+        title: 'Describe the outcome clearly',
+        body: 'Tell Devin what you want to see on screen and how to check it—just like messaging a real teammate.',
         termIds: ['prompt', 'ai-agent'],
       },
       {
-        title: 'Devin works inside its own cloud sandbox',
-        body: 'Devin clones your repository onto its own isolated Linux computer with a code editor, terminal, and browser—your personal laptop is never touched.',
+        visualTag: 'Step 2 · Build',
+        title: 'Devin works on its own cloud computer',
+        body: 'Devin opens your project on its own private machine, edits files, and clicks through your app in a real browser.',
         termIds: ['sandbox', 'repository'],
       },
       {
-        title: 'Review the Pull Request like a teammate’s work',
-        body: 'Devin runs tests, verifies the UI, and opens a GitHub Pull Request. You read the diff, test the preview, and decide when to merge.',
+        visualTag: 'Step 3 · Review',
+        title: 'Approve the Pull Request on GitHub',
+        body: 'Nothing goes live automatically. Devin opens a Pull Request showing every change so you stay 100% in control.',
         termIds: ['pull-request'],
       },
     ],
+    visualComparison: {
+      title: 'What makes a great task for Devin',
+      leftLabel: 'Vague brief (leads to guesswork)',
+      leftText: '"Make the homepage look nicer and add dark mode."',
+      rightLabel: 'Clear brief (ships on first try)',
+      rightText: '"Add a Moon button in the top-right header that switches light/dark and remembers my choice after refresh."',
+    },
     quiz: [
       {
         id: 'devin-q1',
-        question: 'A task you gave Devin came back with a PR that missed an important edge case. What usually fixes this fastest?',
+        question: 'Devin opened a Pull Request, but the button ended up in the wrong spot. What prevents this next time?',
         options: [
-          'Ask Devin to rewrite the entire codebase from scratch',
-          'Include explicit acceptance criteria and a test case in your brief',
-          'Turn off automated tests so the PR opens faster',
+          'Name the exact spot and how to check it in your 3-line brief',
+          'Turn off browser testing',
+          'Delete your GitHub repo',
         ],
-        correctIndex: 1,
-        explanation: 'Clear acceptance criteria and concrete test cases give Devin an objective finish line it can verify before opening the PR.',
-      },
-      {
-        id: 'devin-q2',
-        question: 'Where does Devin run commands and edit files while working on your task?',
-        options: [
-          'Directly on your personal laptop',
-          'Inside its own isolated cloud sandbox VM',
-          'Directly on your live production server',
-        ],
-        correctIndex: 1,
-        explanation: 'Devin runs inside an isolated cloud sandbox and proposes changes back to you via GitHub Pull Requests.',
+        correctIndex: 0,
+        explanation: 'Naming where the element belongs and what "done" looks like removes guesswork before Devin writes a single line.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Connect your GitHub repositories in Devin Settings (and optionally Slack or Linear) so you can kick off sessions from anywhere.',
-      costSummary: 'Paid subscription billed in ACUs (Agent Compute Units). Best value on well-scoped tasks that save an hour or more of engineering work.',
+      flowChain: ['Your Brief', 'Devin Cloud Machine', 'GitHub Pull Request', 'You Click Approve'],
+      howToConnect: 'Connect your GitHub repo in Devin Settings once—then assign tasks from web or Slack.',
+      costSummary: 'Paid subscription billed in ACUs. Best value on clear tasks that would take you an hour or more.',
       whereItBreaks: [
-        'Vague one-line prompts ("make the dashboard better") force the agent to guess your taste and architecture.',
-        'Missing environment secrets or broken local test scripts slow Devin down when verifying its work.',
-        'Asking for 10 unrelated features in a single giant PR makes human review painful.',
+        'Asking for 10 unrelated features in one giant request—small, single-feature PRs are way easier to review.',
+        'Giving zero feedback on Devin’s initial plan if it misunderstood a page name.',
       ],
-      dayToDay: 'Break work into small PR-sized tasks, paste acceptance criteria, let Devin iterate until CI is green, then review and merge.',
-      chooseElsewhere: 'When you want instant keystroke-by-keystroke pairing while staring at code on your own laptop, use Cursor or Claude Code.',
+      dayToDay: 'Write a 3-bullet brief, glance at Devin’s plan, let it run tests, then review the preview link and merge.',
+      chooseElsewhere: 'If you want to type code live on your own laptop with instant autocomplete, use Cursor or Claude Code.',
     },
     realBuild: {
-      title: 'Ship your first verified Pull Request with Devin',
+      title: 'Ship your first small website change with Devin',
+      whatYouBuild: 'A real, reviewed GitHub Pull Request adding a small UI improvement to your own repo.',
       duration: '~15 minutes',
-      costUpfront: 'Requires a Devin account (~0.5–1 ACU for a small feature)',
-      prerequisites: [
-        'A GitHub repository connected to Devin',
-        'A clear 3-bullet feature or bug fix you want shipped',
-      ],
+      costUpfront: 'Requires a Devin account (~0.5 ACU)',
+      prerequisites: ['A GitHub repository connected to Devin'],
       steps: [
         {
-          title: 'Write a 3-part task brief',
-          detail: 'Copy this template and fill in your repo’s specifics:',
-          code: `Goal: Add a search bar to the /glossary page.
-Requirements:
-- Filter terms in real time by title or description
-- Show "No matching terms" when empty
-Done when: pnpm build passes and searching "GPU" narrows the list.`,
+          title: 'Paste this 3-line brief into Devin',
+          detail: 'Swap in your own page or button idea:',
+          code: `Goal: Add a "Back to top" button at the bottom of the page.
+Details: Clicking it smoothly scrolls to the top of the window.
+Done when: The build passes and clicking the button scrolls up cleanly.`,
         },
         {
-          title: 'Start the session and watch the plan',
-          detail: 'Review Devin’s initial plan in the first 60 seconds; steer early if it misunderstood a file path.',
-        },
-        {
-          title: 'Inspect the PR diff and merge',
-          detail: 'Check that CI checks are green, test the change, and merge.',
+          title: 'Check the plan & preview',
+          detail: 'Let Devin build and test it, then open the Pull Request link it posts.',
         },
       ],
-      verifyCheck: 'Confirm the GitHub Pull Request shows green checks, clean minimal diffs, and matches every bullet in your "Done when" list.',
+      verifyCheck: 'Confirm the GitHub PR shows green checks and the button works when you click it.',
     },
   },
 
@@ -220,77 +231,89 @@ Done when: pnpm build passes and searching "GPU" narrows the list.`,
     toolId: 'claude',
     tutorialSteps: [
       {
-        title: 'Every API call is stateless',
-        body: 'Unlike the chat app, the API remembers nothing from earlier calls. Your app sends the system prompt plus whatever context belongs on the desk right now.',
-        termIds: ['llm', 'context-window', 'api'],
+        visualTag: 'Step 1 · Rule',
+        title: 'Set a clear instruction',
+        body: 'Tell Claude its exact job and format (e.g., "Reply with ONLY URGENT or NORMAL") so your app knows what to expect.',
+        termIds: ['prompt', 'llm'],
       },
       {
-        title: 'System prompts set the rules of the road',
-        body: 'Putting role instructions and an exact JSON format in the system prompt makes Claude behave like a reliable software function.',
-        termIds: ['prompt', 'temperature'],
+        visualTag: 'Step 2 · Context',
+        title: 'Send everything needed in one call',
+        body: 'Unlike the chat app, the API starts fresh every time. Pass the email or text you want Claude to read right in the request.',
+        termIds: ['context-window', 'api'],
       },
       {
-        title: 'Tokens determine both speed and price',
-        body: 'You pay per million input and output tokens. Shorter, cleaner context windows are both faster and cheaper.',
-        termIds: ['tokens'],
+        visualTag: 'Step 3 · Dial',
+        title: 'Use low temperature for repeatable work',
+        body: 'Set temperature to 0.0 for sorting, tagging, or data extraction so the same input always gives the same answer.',
+        termIds: ['temperature', 'tokens'],
       },
     ],
+    visualComparison: {
+      title: 'Chatting vs using Claude inside your app',
+      leftLabel: 'Loose prompt (hard for code to use)',
+      leftText: '"Help with this email" → "Oh no, sorry to hear they were charged twice! Maybe email them back..."',
+      rightLabel: 'Clear rule (ready for automation)',
+      rightText: '"Reply ONLY URGENT or NORMAL" → "URGENT" (your app immediately flags the ticket)',
+    },
     quiz: [
       {
         id: 'claude-q1',
-        question: 'You want Claude to classify support tickets into strict JSON every single time. Which settings help most?',
+        question: 'You want Claude to sort emails into URGENT or NORMAL reliably every time. Which setup works best?',
         options: [
-          'Temperature 0.9 and no system prompt',
-          'Temperature 0.0 and a system prompt defining the exact JSON schema',
-          'Sending the request twice and averaging the text',
+          'Temperature 0.0 + a strict 1-word output instruction',
+          'Temperature 0.9 + "just be helpful"',
+          'No instruction at all',
         ],
-        correctIndex: 1,
-        explanation: 'Low temperature reduces randomness, and an explicit system schema tells Claude the exact keys your code expects.',
+        correctIndex: 0,
+        explanation: 'Strict output rules tell Claude the exact format, and temperature 0.0 keeps answers consistent.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Install the official `@anthropic-ai/sdk` (TypeScript) or `anthropic` (Python) package and store `ANTHROPIC_API_KEY` as an environment variable.',
-      costSummary: 'Pay-per-token via Anthropic Console. Testing a prototype typically costs pennies (under $1 for hundreds of calls).',
+      flowChain: ['Your App', 'Sends text + rule', 'Claude API', 'Returns clean answer'],
+      howToConnect: 'Store `ANTHROPIC_API_KEY` in your backend settings and call Claude with the official SDK.',
+      costSummary: 'Pay-per-word (tokens). Hundreds of small sorting calls cost just pennies.',
       whereItBreaks: [
-        'Expecting the API to remember previous users without storing conversation history in your own database (like Supabase).',
-        'Calling the API directly from frontend browser code—which exposes your secret API key to everyone.',
+        'Putting your secret API key in frontend browser code where visitors could steal it.',
+        'Expecting the API to remember yesterday’s chat without saving history in a database.',
       ],
-      dayToDay: 'Iterate on prompts in the Anthropic Workbench, freeze them in code, and trace live calls with Langfuse.',
-      chooseElsewhere: 'If you need ultra-realistic human speech, pair with ElevenLabs; if you need private self-hosted weights, run Llama 3 on Modal.',
+      dayToDay: 'Test prompts in the Anthropic Workbench, copy the winner into code, and watch real calls in Langfuse.',
+      chooseElsewhere: 'Need natural spoken voice? Pair with ElevenLabs. Need private self-hosted weights? Run Llama 3 on Modal.',
     },
     realBuild: {
-      title: 'Build a 15-line JSON ticket classifier with Claude',
+      title: 'Build a 10-line email urgency sorter',
+      whatYouBuild: 'A tiny script that reads any customer message and prints `URGENT` or `NORMAL`.',
       duration: '~10 minutes',
-      costUpfront: '< $0.05 (Anthropic Console requires $5 minimum credit purchase)',
-      prerequisites: ['Node.js 18+ installed', 'An Anthropic API key from console.anthropic.com'],
+      costUpfront: '< $0.02 (Anthropic Console starts with $5 credit)',
+      prerequisites: ['Node.js installed', 'An API key from console.anthropic.com'],
       steps: [
         {
-          title: 'Install the Anthropic SDK',
-          detail: 'Run in a fresh folder:',
+          title: 'Install the Claude SDK',
+          detail: 'Run in a new folder:',
           command: 'npm init -y && npm install @anthropic-ai/sdk',
         },
         {
-          title: 'Create classify.mjs',
-          detail: 'Save this script and export ANTHROPIC_API_KEY in your terminal:',
+          title: 'Save as sort.mjs',
+          detail: 'Paste this 10-line script:',
           code: `import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic();
-const msg = await client.messages.create({
+const res = await client.messages.create({
   model: "claude-sonnet-4-20250514",
-  max_tokens: 150,
+  max_tokens: 10,
   temperature: 0,
-  system: "Return ONLY JSON: {urgency: 'high'|'low', team: 'billing'|'support'}",
-  messages: [{ role: "user", content: "My card was billed twice today." }],
+  system: "Reply with ONLY one word: URGENT or NORMAL.",
+  messages: [{ role: "user", content: "Help! My card was charged twice!" }],
 });
-console.log(msg.content[0].text);`,
+console.log(res.content[0].text);`,
         },
         {
           title: 'Run it',
-          detail: 'Verify valid JSON prints to your terminal:',
-          command: 'ANTHROPIC_API_KEY=your_key node classify.mjs',
+          detail: 'Watch it print URGENT:',
+          command: 'ANTHROPIC_API_KEY=your_key node sort.mjs',
         },
       ],
-      verifyCheck: 'Confirm the output parses cleanly as JSON with `"urgency": "high"` and `"team": "billing"`.',
+      verifyCheck: 'Confirm your terminal prints the single word `URGENT`.',
     },
   },
 
@@ -298,70 +321,83 @@ console.log(msg.content[0].text);`,
     toolId: 'supabase',
     tutorialSteps: [
       {
-        title: 'One Postgres database for both app data and AI memory',
-        body: 'Instead of juggling two separate databases, Supabase stores your regular tables alongside vector embeddings using the pgvector extension.',
-        termIds: ['vector-db', 'embedding'],
+        visualTag: 'Step 1 · Store',
+        title: 'Save tables & docs in one place',
+        body: 'Supabase gives you a spreadsheet-like table view for user accounts, notes, and company documents.',
+        termIds: ['vector-db'],
       },
       {
-        title: 'Row Level Security enforces privacy in the database',
-        body: 'RLS rules run automatically on every query so a user can only read rows belonging to their own account or organization.',
+        visualTag: 'Step 2 · Search',
+        title: 'Find answers by meaning, not exact spelling',
+        body: 'Turn on AI vector search so searching "days off" still finds your page titled "Annual Vacation Policy".',
+        termIds: ['embedding', 'rag'],
+      },
+      {
+        visualTag: 'Step 3 · Protect',
+        title: 'Turn on the Privacy Lock (RLS)',
+        body: 'Row Level Security guarantees each signed-in user can only read their own rows—never another customer’s.',
         termIds: ['api'],
       },
-      {
-        title: 'Power RAG in three lines of SQL',
-        body: 'Convert the user’s question to an embedding, find the top 3 closest rows in Supabase, and hand those facts to Claude or GPT.',
-        termIds: ['rag', 'embedding'],
-      },
     ],
+    visualComparison: {
+      title: 'Exact word search vs AI meaning search',
+      leftLabel: 'Exact word search',
+      leftText: 'Search "days off" → 0 results (because the handbook says "Annual Vacation").',
+      rightLabel: 'AI meaning search (pgvector)',
+      rightText: 'Search "days off" → Finds "Annual Vacation Policy: 20 paid days" immediately!',
+    },
     quiz: [
       {
         id: 'supa-q1',
-        question: 'Why does vector similarity search outperform keyword search for a help-center AI assistant?',
+        question: 'Why should you turn on Row Level Security (RLS) on every Supabase table?',
         options: [
-          'It matches by meaning even when the user phrases the question differently from the doc',
-          'It does not require storing any documents',
-          'It replaces the need for an LLM completely',
+          'So each user or company can only read their own private data',
+          'To make the website font bigger',
+          'To delete old rows automatically',
         ],
         correctIndex: 0,
-        explanation: 'Embeddings capture semantic meaning, so "stop my monthly bill" matches "Cancellation policy" even with zero overlapping keywords.',
+        explanation: 'RLS enforces privacy right inside the database so one customer can never accidentally see another’s data.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Install `@supabase/supabase-js`, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` to your environment variables, and query directly from your backend or frontend.',
-      costSummary: 'Generous Free tier (2 active projects, 500 MB Postgres, 50k monthly active users). Pro starts at $25/month.',
+      flowChain: ['User Question', 'Supabase Meaning Search', 'Top 3 Facts', 'Claude Writes Answer'],
+      howToConnect: 'Create a free project at supabase.com and copy your Project URL + Key into your app’s settings.',
+      costSummary: 'Free tier includes 2 active projects and 500 MB of storage—plenty for prototypes and learning.',
       whereItBreaks: [
-        'Turning off Row Level Security on a public table lets anyone with your anon key read every row.',
-        'Free-tier projects pause after 7 days of inactivity—great for learning, upgrade to Pro for live production apps.',
+        'Forgetting to turn on Row Level Security on a public table.',
+        'Free projects pause after 7 days of zero traffic (easy to unpause in 1 click).',
       ],
-      dayToDay: 'Browse tables in Supabase Studio, write migrations for schema changes, and test RLS policies directly in the SQL editor.',
-      chooseElsewhere: 'If you have hundreds of millions of embeddings and already run another primary database, a dedicated vector index like Pinecone may fit better.',
+      dayToDay: 'Inspect rows visually in Supabase Studio—it feels as approachable as Airtable, backed by real Postgres.',
+      chooseElsewhere: 'If you already have a main database and store millions of docs, Pinecone is a dedicated vector-only option.',
     },
     realBuild: {
-      title: 'Create a pgvector knowledge table in Supabase',
-      duration: '~15 minutes',
+      title: 'Create a private company handbook table',
+      whatYouBuild: 'A real Postgres table in Supabase with AI search enabled and Privacy Lock (RLS) turned on.',
+      duration: '~12 minutes',
       costUpfront: '$0 on Supabase Free tier',
-      prerequisites: ['A free Supabase account at supabase.com'],
+      prerequisites: ['A free account at supabase.com'],
       steps: [
         {
-          title: 'Create a new project in Supabase Studio',
-          detail: 'Choose the closest region and wait ~60 seconds for Postgres to provision.',
+          title: 'Start a new project',
+          detail: 'Click "New project" in Supabase—takes about 60 seconds to spin up.',
         },
         {
-          title: 'Enable pgvector and create a docs table',
-          detail: 'Paste this into the SQL Editor and click Run:',
+          title: 'Run this setup in the SQL Editor',
+          detail: 'Creates your `handbook` table and turns the Privacy Lock on:',
           code: `create extension if not exists vector;
 
-create table docs (
+create table handbook (
   id bigserial primary key,
-  org_id text not null,
+  company_id text not null,
+  title text not null,
   content text not null,
   embedding vector(1536)
 );
 
-alter table docs enable row level security;`,
+alter table handbook enable row level security;`,
         },
       ],
-      verifyCheck: 'Open Table Editor -> `docs` and verify the green "RLS enabled" shield appears next to the table name.',
+      verifyCheck: 'Open Table Editor → `handbook` and confirm the green "RLS enabled" badge is visible.',
     },
   },
 
@@ -369,72 +405,84 @@ alter table docs enable row level security;`,
     toolId: 'langfuse',
     tutorialSteps: [
       {
-        title: 'Wrap every AI call in a trace',
-        body: 'Each user request gets one trace ID containing nested spans—retrieval, prompt formatting, LLM call, and tool execution—with exact latency and cost.',
+        visualTag: 'Step 1 · Record',
+        title: 'Save every AI conversation automatically',
+        body: 'Just like an airplane’s black box, Langfuse records every question, retrieved doc, speed, and cost.',
         termIds: ['trace', 'tokens'],
       },
       {
-        title: 'Debug bad answers with exact inputs',
-        body: 'When a user reports a strange answer, open that trace to see the exact retrieved documents and prompt sent to the model.',
-        termIds: ['trace', 'rag'],
+        visualTag: 'Step 2 · Inspect',
+        title: 'See why a wrong answer happened in 10 seconds',
+        body: 'Click any chat to see the exact page your AI read—no more guessing why it made something up.',
+        termIds: ['trace'],
       },
       {
-        title: 'Score quality automatically with evals',
-        body: 'Run lightweight automated checks on live traces to flag hallucinations, tone drift, or latency spikes before users complain.',
+        visualTag: 'Step 3 · Alert',
+        title: 'Catch mistakes automatically with Evals',
+        body: 'Set simple quality checks so Langfuse flags hallucinations before real customers complain.',
         termIds: ['eval'],
       },
     ],
+    visualComparison: {
+      title: 'Debugging a bad chatbot answer',
+      leftLabel: 'Without Langfuse',
+      leftText: 'Customer says "your bot lied about Sunday hours." You have no record of what happened and have to guess.',
+      rightLabel: 'With Langfuse',
+      rightText: 'You open the trace, see it read an outdated 2023 webpage, delete that page, and fix it in 30 seconds.',
+    },
     quiz: [
       {
         id: 'lf-q1',
-        question: 'Users say your AI assistant occasionally invents refund policies. What is the first thing Langfuse helps you see?',
+        question: 'Your store chatbot gave wrong hours. What does a Langfuse trace let you see right away?',
         options: [
-          'The exact retrieved docs and prompt for that failing request, so you know if retrieval or the prompt broke',
-          'Your users’ browser history',
-          'How to train a new foundation model from scratch',
+          'The exact document and prompt used for that reply, so you see what caused the mistake',
+          'The shopper’s home address',
+          'How to design a new logo',
         ],
         correctIndex: 0,
-        explanation: 'Inspecting the trace span tree immediately separates retrieval bugs (wrong docs fetched) from prompt bugs (model ignored the docs).',
+        explanation: 'A trace captures every input step, immediately showing whether the bug was an outdated document or a weak prompt.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Add `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` as env vars and wrap your OpenAI/Anthropic client in 2 lines of code.',
-      costSummary: 'Free Hobby plan includes 50,000 observations per month; also open-source if you want to self-host.',
+      flowChain: ['Live AI App', 'Sends copy of chat', 'Langfuse Dashboard', 'Alerts & Cost Charts'],
+      howToConnect: 'Add 2 lines of setup code and your free Langfuse keys—works alongside Claude, GPT, and Supabase.',
+      costSummary: 'Free Hobby plan covers 50,000 logged events/month.',
       whereItBreaks: [
-        'Logging sensitive customer PII without redacting fields first.',
-        'Forgetting to flush traces (`await langfuse.flushAsync()`) inside short-lived serverless functions.',
+        'Forgetting to flush logs at the end of short serverless functions.',
+        'Logging private passwords or credit cards instead of redacting them first.',
       ],
-      dayToDay: 'Review low-scoring traces each week, turn real failure examples into test datasets, and compare prompt versions side by side.',
-      chooseElsewhere: 'For regular JavaScript/Python exceptions and crashes (not AI prompt quality), use Sentry alongside Langfuse.',
+      dayToDay: 'Check your dashboard once a week for slow replies, rising token costs, or low quality scores.',
+      chooseElsewhere: 'For regular website crashes (like a broken button), use Sentry alongside Langfuse.',
     },
     realBuild: {
-      title: 'Send your first traced LLM call to Langfuse',
+      title: 'Record your first AI chat in Langfuse',
+      whatYouBuild: 'A live trace showing up in your Langfuse dashboard with question, answer, and timestamp.',
       duration: '~10 minutes',
-      costUpfront: '$0 on Langfuse Hobby tier',
-      prerequisites: ['Free account at cloud.langfuse.com', 'Node.js 18+'],
+      costUpfront: '$0 on Langfuse Free tier',
+      prerequisites: ['Free account at cloud.langfuse.com', 'Node.js installed'],
       steps: [
         {
-          title: 'Install the Langfuse SDK',
-          detail: 'Add Langfuse to any Node or Python project:',
+          title: 'Install Langfuse',
+          detail: 'Run in your project folder:',
           command: 'npm install langfuse',
         },
         {
-          title: 'Record a trace with one span',
-          detail: 'Run a quick test script with your project keys:',
+          title: 'Send one test trace',
+          detail: 'Save as test_trace.mjs and run with your Langfuse keys:',
           code: `import { Langfuse } from "langfuse";
 
 const langfuse = new Langfuse();
-const trace = langfuse.trace({ name: "hello-trace" });
+const trace = langfuse.trace({ name: "store-hours-check" });
 trace.generation({
-  name: "welcome-reply",
+  name: "chatbot-reply",
   model: "claude-sonnet-4",
-  input: "Explain traces in one sentence.",
-  output: "A trace records every step, latency, and cost of one AI request.",
+  input: "Are you open on Sunday?",
+  output: "We are closed on Sundays and open Mon–Sat 9am–6pm.",
 });
 await langfuse.flushAsync();`,
         },
       ],
-      verifyCheck: 'Open the Traces tab in Langfuse Cloud and confirm `hello-trace` appears with input, output, and latency.',
+      verifyCheck: 'Open the Traces tab in Langfuse Cloud and see `store-hours-check` appear!',
     },
   },
 
@@ -442,64 +490,72 @@ await langfuse.flushAsync();`,
     toolId: 'vercel',
     tutorialSteps: [
       {
-        title: 'Connect your GitHub repository once',
-        body: 'Vercel watches your repository. Every push to a feature branch automatically builds and publishes an isolated Preview URL.',
+        visualTag: 'Step 1 · Link',
+        title: 'Connect your GitHub folder once',
+        body: 'Pick your project on vercel.com. You never have to upload files manually or configure a web server.',
         termIds: ['repository', 'deployment'],
       },
       {
-        title: 'Store secrets in Environment Variables',
-        body: 'API keys for Claude, Supabase, or Modal live encrypted inside Vercel Project Settings—never committed into your Git repo.',
-        termIds: ['env-var', 'secret'],
-      },
-      {
-        title: 'Merge to main to ship globally',
-        body: 'The moment you merge a pull request into main, Vercel promotes the exact verified build to your live domain with automatic HTTPS.',
+        visualTag: 'Step 2 · Preview',
+        title: 'Every edit gets a private Preview Link',
+        body: 'Save a draft change on a branch and Vercel gives you a private URL to test on your phone before customers see it.',
         termIds: ['pull-request', 'endpoint'],
       },
+      {
+        visualTag: 'Step 3 · Live',
+        title: 'Merge to publish to everyone',
+        body: 'When you click Merge on GitHub, Vercel updates your real website worldwide in ~20 seconds with HTTPS.',
+        termIds: ['env-var', 'secret'],
+      },
     ],
+    visualComparison: {
+      title: 'Why Preview Links are a superpower',
+      leftLabel: 'Editing straight on the live site',
+      leftText: 'One typo breaks the page for every visitor right away.',
+      rightLabel: 'Vercel Preview Link',
+      rightText: 'You and your team click a private preview URL first—only merge when it looks spotless.',
+    },
     quiz: [
       {
         id: 'vercel-q1',
-        question: 'Where should you put your `ANTHROPIC_API_KEY` when deploying a web app on Vercel?',
+        question: 'Where should you save your secret AI API keys when hosting on Vercel?',
         options: [
-          'Hardcoded inside App.tsx so it ships in the bundle',
-          'Committed in a public .env file on GitHub',
-          'Inside Vercel Project Settings -> Environment Variables',
+          'Inside Vercel Project Settings → Environment Variables',
+          'Typed directly into your public homepage code',
+          'In the website title',
         ],
-        correctIndex: 2,
-        explanation: 'Vercel Environment Variables keep secrets encrypted and inject them only on the server side at build/runtime.',
+        correctIndex: 0,
+        explanation: 'Vercel Environment Variables keep secret keys encrypted and hidden from visitors.',
       },
     ],
     inYourStack: {
-      howToConnect: 'Import any GitHub repo in the Vercel dashboard—zero config needed for Vite, React, Next.js, or Astro.',
-      costSummary: 'Free Hobby plan for personal projects; Pro is $20/seat/month for teams and commercial production sites.',
+      flowChain: ['Devin / Cursor', 'Saves to GitHub', 'Vercel Auto-Builds', 'Live HTTPS Website'],
+      howToConnect: 'Click "Add New Project" on vercel.com and pick your GitHub repo—done in 60 seconds.',
+      costSummary: 'Free Hobby plan for personal sites and demos. Pro is $20/month for teams.',
       whereItBreaks: [
-        'Prefixing a private secret with `VITE_` or `NEXT_PUBLIC_` accidentally exposes it to every visitor’s browser.',
-        'Trying to run heavy Python ML models inside a Vercel function—offload GPU/Python workloads to Modal instead.',
+        'Forgetting to add your secret API keys in Vercel Settings after they worked on your laptop.',
+        'Trying to run heavy Python AI models on Vercel—call Modal from your Vercel site instead.',
       ],
-      dayToDay: 'Open every PR’s Preview URL on your phone and desktop before merging—instant visual QA with zero local setup.',
-      chooseElsewhere: 'For Python GPU inference or long-running background jobs, pair Vercel with Modal.',
+      dayToDay: 'Click the automatic Preview Link on every GitHub Pull Request to QA changes on desktop and mobile.',
+      chooseElsewhere: 'For Python GPU workloads, pair Vercel (frontend) with Modal (GPUs).',
     },
     realBuild: {
-      title: 'Publish a live web app with automatic PR previews',
+      title: 'Put a website live with automatic preview links',
+      whatYouBuild: 'A real `https://your-app.vercel.app` website that updates automatically whenever you save to GitHub.',
       duration: '~8 minutes',
-      costUpfront: '$0 on Vercel Hobby tier',
-      prerequisites: ['A GitHub repo with a Vite/React or Astro site', 'A free Vercel account'],
+      costUpfront: '$0 on Vercel Free Hobby tier',
+      prerequisites: ['Any website folder on GitHub', 'A free account at vercel.com'],
       steps: [
         {
-          title: 'Import your repo on vercel.com/new',
-          detail: 'Select your GitHub repository—Vercel auto-detects Vite/Astro build settings.',
+          title: 'Import your GitHub repo',
+          detail: 'Go to vercel.com/new, pick your repo, and leave all default settings as-is.',
         },
         {
           title: 'Click Deploy',
-          detail: 'Wait ~30 seconds for your live `*.vercel.app` HTTPS URL.',
-        },
-        {
-          title: 'Test a Preview URL',
-          detail: 'Open any branch PR on GitHub and click the Vercel bot’s preview link.',
+          detail: 'Wait ~30 seconds for the confetti and your live HTTPS link!',
         },
       ],
-      verifyCheck: 'Confirm your live URL loads over HTTPS and a test PR automatically receives its own preview link.',
+      verifyCheck: 'Open your new `*.vercel.app` URL on your phone and confirm it loads over HTTPS.',
     },
   },
 };

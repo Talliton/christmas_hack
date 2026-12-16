@@ -58,977 +58,898 @@ export interface ToolSimulation {
 export const SIMULATIONS: Record<string, ToolSimulation> = {
   modal: {
     toolId: 'modal',
-    title: 'Watch a serverless container start, run, and scale to zero',
-    subtitle: 'Toggle min_containers and GPU type to feel the difference between a cold start and a warm container.',
-    actionLabel: 'Call function',
-    simplification: 'Shows one container for clarity; in production Modal can autoscale to hundreds of parallel containers.',
+    title: 'Example: Turn a photo black-and-white in the cloud',
+    subtitle: 'Click "Run photo job" to see how Modal wakes up a cloud computer, does the job, and turns off so you pay $0 when idle.',
+    actionLabel: 'Run photo job',
+    simplification: 'Shows 1 cloud machine for clarity. In real life, Modal can wake up 100 machines at once if 100 people upload photos together.',
     actors: [
-      { id: 'caller', label: 'Your App', sublabel: 'HTTPS / Python client' },
-      { id: 'plane', label: 'Modal Router', sublabel: 'Schedules containers' },
-      { id: 'box', label: 'Container', sublabel: 'Isolated Python env' },
+      { id: 'caller', label: 'You', sublabel: 'Send a photo' },
+      { id: 'plane', label: 'Modal', sublabel: 'Finds a machine' },
+      { id: 'box', label: 'Cloud Machine', sublabel: 'Runs your Python' },
     ],
     controls: [
       {
         id: 'min_containers',
-        label: 'min_containers',
-        hint: 'Keep a container warm or scale all the way to zero',
+        label: 'Keep 1 awake? (min_containers)',
+        hint: '0 = $0 while idle · 1 = always ready',
         defaultValue: '0',
         options: [
-          { value: '0', label: '0 (scale to zero)' },
-          { value: '1', label: '1 (always warm)' },
+          { value: '0', label: '0 (sleep when idle)' },
+          { value: '1', label: '1 (stay awake)' },
         ],
       },
       {
         id: 'gpu',
-        label: 'gpu',
-        hint: 'Attach a cloud GPU for AI inference',
+        label: 'Machine power (gpu)',
+        hint: 'Normal CPU vs fast GPU',
         defaultValue: 'T4',
         options: [
-          { value: 'None', label: 'CPU only' },
-          { value: 'T4', label: 'NVIDIA T4' },
-          { value: 'A100', label: 'NVIDIA A100' },
+          { value: 'None', label: 'Normal CPU' },
+          { value: 'T4', label: 'Fast GPU (T4)' },
         ],
       },
     ],
     buildSteps: (v) => {
       const warm = v.min_containers === '1';
-      const gpu = v.gpu;
-      const coldLatency = gpu === 'A100' ? '4.8s' : gpu === 'T4' ? '3.4s' : '1.6s';
-      const runLatency = gpu === 'A100' ? '0.18s' : gpu === 'T4' ? '0.42s' : '2.10s';
-      const rate = gpu === 'A100' ? '$0.00076/sec' : gpu === 'T4' ? '$0.000164/sec' : '$0.000013/sec';
+      const isGpu = v.gpu === 'T4';
+      const wakeTime = isGpu ? '3 seconds' : '1.5 seconds';
+      const workTime = isGpu ? '0.3 seconds' : '1.8 seconds';
       const code = `import modal
 
-app = modal.App("image-tagger")
+app = modal.App("photo-filter")
 
-@app.function(${gpu !== 'None' ? `gpu="${gpu}", ` : ''}min_containers=${v.min_containers}, scaledown_window=60)
-def analyze(image_url: str) -> dict:
-    # Runs inside an isolated cloud container
-    return {"label": "espresso_machine", "confidence": 0.98}`;
+@app.function(${isGpu ? 'gpu="T4", ' : ''}min_containers=${v.min_containers})
+def make_black_and_white(photo):
+    return photo.convert("grayscale")`;
 
       return [
         {
-          title: 'Idle state before any traffic',
+          title: 'Before you send a photo',
           say: warm
-            ? 'Because min_containers=1, one container is already booted and waiting in memory—ready to answer immediately.'
-            : 'With min_containers=0, zero containers are running. You pay $0.00 while nobody is calling your function.',
+            ? 'Because min_containers=1, one cloud machine is already awake and waiting for your photo.'
+            : 'Because min_containers=0, zero machines are running right now. Your bill is $0.00.',
           sourceUrl: 'https://modal.com/docs/guide/cold-start',
-          sourceLabel: 'Modal docs: Cold start & min_containers',
+          sourceLabel: 'Modal docs: Cold starts',
           states: {
-            caller: 'Idle',
+            caller: 'Holding photo',
             plane: 'Listening',
-            box: warm ? 'Warm & ready' : 'Scaled to 0',
+            box: warm ? 'Awake & waiting' : 'Asleep ($0)',
           },
           active: warm ? ['box'] : ['plane'],
-          dashboardTitle: 'Modal Dashboard · image-tagger',
+          dashboardTitle: 'Modal Dashboard · photo-filter',
           metrics: [
-            { label: 'Active containers', value: warm ? '1 warm' : '0', tone: warm ? 'good' : 'neutral' },
-            { label: 'Idle billing', value: warm ? rate : '$0.00/sec', tone: warm ? 'warn' : 'good' },
-            { label: 'Hardware', value: gpu === 'None' ? '2 vCPU' : `GPU ${gpu}` },
+            { label: 'Machines awake', value: warm ? '1 awake' : '0 asleep', tone: warm ? 'good' : 'neutral' },
+            { label: 'Cost right now', value: warm ? 'Paying pennies' : '$0.00', tone: warm ? 'warn' : 'good' },
+            { label: 'Hardware', value: isGpu ? 'Fast GPU (T4)' : 'Normal CPU' },
           ],
           logs: [
             warm
-              ? '[modal] container c-8f2a warm and waiting (min_containers=1)'
-              : '[modal] 0 containers active — billing paused ($0.00)',
+              ? '✓ 1 machine is awake and waiting for work'
+              : '• 0 machines running — billing is paused at $0.00',
           ],
           codeSnippet: code,
         },
         {
-          title: 'Incoming request arrives',
+          title: 'You upload a photo',
           say: warm
-            ? 'Your app calls analyze(). The Modal router hands it straight to the warm container with almost zero delay.'
-            : `Your app calls analyze(). No container is awake, so Modal triggers a cold start (${coldLatency}) to boot your image and mount the ${gpu === 'None' ? 'CPU' : gpu + ' GPU'}.`,
+            ? 'You send the photo. Modal hands it straight to the awake machine—no waiting!'
+            : `You send the photo. Since all machines were asleep, Modal takes ${wakeTime} to wake one up (this is called a "cold start").`,
           sourceUrl: 'https://modal.com/docs/guide/cold-start',
-          sourceLabel: 'Modal docs: Container lifecycle',
+          sourceLabel: 'Modal docs: Waking containers',
           states: {
-            caller: 'Waiting…',
-            plane: warm ? 'Routed in 14ms' : 'Booting container',
-            box: warm ? 'Accepted call' : `Cold start (${coldLatency})`,
+            caller: 'Sent photo',
+            plane: warm ? 'Sent instantly' : 'Waking machine…',
+            box: warm ? 'Got photo!' : `Waking (${wakeTime})`,
           },
           active: ['caller', 'plane', 'box'],
-          dashboardTitle: 'Modal Dashboard · image-tagger',
+          dashboardTitle: 'Modal Dashboard · photo-filter',
           metrics: [
-            { label: 'Startup pause', value: warm ? '14ms (warm)' : `${coldLatency} (cold)`, tone: warm ? 'good' : 'warn' },
-            { label: 'Active containers', value: '1 booting', tone: 'neutral' },
-            { label: 'Queue depth', value: '1 request' },
+            { label: 'Wait to start', value: warm ? 'Instant (0.01s)' : `${wakeTime} (cold)`, tone: warm ? 'good' : 'warn' },
+            { label: 'Machines awake', value: '1', tone: 'good' },
+            { label: 'Job status', value: 'Starting' },
           ],
           logs: warm
-            ? [
-                '[client] POST /analyze {"image_url": "coffee.jpg"}',
-                '[router] matched warm container c-8f2a in 14ms',
-              ]
-            : [
-                '[client] POST /analyze {"image_url": "coffee.jpg"}',
-                '[router] 0 warm containers -> scheduling fresh worker',
-                `[worker] pulling image layer + attaching ${gpu === 'None' ? 'CPU' : gpu} (${coldLatency})`,
-              ],
+            ? ['> Photo uploaded (cat.jpg)', '✓ Handed to awake machine in 0.01s']
+            : ['> Photo uploaded (cat.jpg)', `• Waking up a fresh cloud machine (${wakeTime})...`],
           codeSnippet: code,
         },
         {
-          title: 'Function executes & returns JSON',
-          say: `Your Python code runs inside the container in ${runLatency} and streams the structured JSON result back to your app.`,
+          title: 'Machine converts the photo',
+          say: `The cloud machine turns your photo black-and-white in ${workTime} and sends it right back to you.`,
           sourceUrl: 'https://modal.com/docs/guide/gpu',
-          sourceLabel: 'Modal docs: GPU acceleration',
+          sourceLabel: 'Modal docs: GPUs',
           states: {
-            caller: 'Received 200 OK',
-            plane: 'Streaming reply',
-            box: `Running (${runLatency})`,
+            caller: 'Got B&W photo!',
+            plane: 'Done',
+            box: `Finished in ${workTime}`,
           },
           active: ['box', 'caller'],
-          dashboardTitle: 'Modal Dashboard · image-tagger',
+          dashboardTitle: 'Modal Dashboard · photo-filter',
           metrics: [
-            { label: 'Execution time', value: runLatency, tone: 'good' },
-            { label: 'Metered rate', value: rate, tone: 'neutral' },
-            { label: 'Status', value: '200 OK', tone: 'good' },
+            { label: 'Work time', value: workTime, tone: 'good' },
+            { label: 'Result', value: 'cat_bw.jpg ✓', tone: 'good' },
+            { label: 'Job cost', value: '< $0.001', tone: 'good' },
           ],
           logs: [
-            `[worker] running analyze("coffee.jpg") on ${gpu === 'None' ? 'CPU' : gpu}...`,
-            `[worker] completed in ${runLatency} -> {"label": "espresso_machine", "confidence": 0.98}`,
-            '[client] 200 OK received',
+            `• Running make_black_and_white(cat.jpg) on ${isGpu ? 'GPU' : 'CPU'}...`,
+            `✓ Done in ${workTime} — sent cat_bw.jpg back to you`,
           ],
           codeSnippet: code,
         },
         {
-          title: 'Cooldown & scale-down',
+          title: 'No more photos arrive',
           say: warm
-            ? 'Traffic stops. Modal keeps 1 container warm because min_containers=1, so the next user also gets an instant response.'
-            : 'Traffic stops for 60 seconds (scaledown_window). Modal shuts the container down to 0 so your bill drops right back to $0.00.',
+            ? 'After 1 minute of quiet, Modal keeps 1 machine awake because you set min_containers=1.'
+            : 'After 1 minute of quiet, Modal turns the machine back off automatically. You pay $0.00 again.',
           sourceUrl: 'https://modal.com/docs/guide/scale',
-          sourceLabel: 'Modal docs: Autoscaling',
+          sourceLabel: 'Modal docs: Scale to zero',
           states: {
-            caller: 'Done',
-            plane: 'Idle',
-            box: warm ? 'Kept warm (1)' : 'Scaled to 0',
+            caller: 'Happy',
+            plane: 'Quiet',
+            box: warm ? 'Staying awake' : 'Back to sleep ($0)',
           },
           active: ['box'],
-          dashboardTitle: 'Modal Dashboard · image-tagger',
+          dashboardTitle: 'Modal Dashboard · photo-filter',
           metrics: [
-            { label: 'Active containers', value: warm ? '1 (warm floor)' : '0', tone: 'good' },
-            { label: 'Idle cost', value: warm ? rate : '$0.00/sec', tone: warm ? 'warn' : 'good' },
-            { label: 'Next call speed', value: warm ? 'Instant (~14ms)' : `Cold (${coldLatency})`, tone: warm ? 'good' : 'neutral' },
+            { label: 'Machines awake', value: warm ? '1 (warm)' : '0 (asleep)', tone: 'good' },
+            { label: 'Idle cost', value: warm ? 'Small fee' : '$0.00', tone: warm ? 'warn' : 'good' },
+            { label: 'Next photo wait', value: warm ? 'Instant!' : wakeTime, tone: warm ? 'good' : 'neutral' },
           ],
           logs: warm
-            ? ['[autoscaler] idle 60s — keeping 1 warm container (min_containers=1)']
-            : ['[autoscaler] idle 60s — terminating worker c-9d1b', '[modal] scaled to 0 ($0.00/sec)'],
+            ? ['• Quiet for 60s — keeping 1 machine warm for instant next reply']
+            : ['• Quiet for 60s — turning machine off', '✓ 0 machines active ($0.00/sec)'],
           codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Your first user waited over 3 seconds because of a cold start. Change one setting to eliminate the cold start, then step through to the end.',
-      hint: 'Set min_containers to 1 so a warm container is always ready.',
+      prompt: 'Try it: The user waited 3 seconds for the first photo to start. Change one switch so it starts instantly, then run the job.',
+      hint: 'Switch "Keep 1 awake? (min_containers)" to 1 (stay awake).',
       check: (v) => v.min_containers === '1',
-      successMessage: 'Solved! Setting min_containers=1 keeps one warm container ready—trading a small idle cost for instant 14ms responses.',
+      successMessage: 'Nice! Keeping 1 machine awake skips the 3-second wake-up pause—great when users need instant replies.',
     },
   },
 
   devin: {
     toolId: 'devin',
-    title: 'Hand Devin a task and watch it plan, test, and open a PR',
-    subtitle: 'Compare a vague prompt against a clear specification with acceptance criteria.',
-    actionLabel: 'Assign task',
-    simplification: 'Condenses a multi-minute autonomous engineering session into 4 inspectable stages.',
+    title: 'Example: Ask Devin to add a Dark Mode button to your site',
+    subtitle: 'See the difference between giving Devin a vague request versus a clear 3-line brief.',
+    actionLabel: 'Give task to Devin',
+    simplification: 'Condenses a ~5-minute coding session into 4 simple checkpoints you can click through.',
     actors: [
-      { id: 'you', label: 'You', sublabel: 'Task brief & review' },
-      { id: 'devin', label: 'Devin Sandbox', sublabel: 'Editor, shell & browser' },
-      { id: 'github', label: 'GitHub Repo', sublabel: 'Branch & Pull Request' },
+      { id: 'you', label: 'You', sublabel: 'Describe what you want' },
+      { id: 'devin', label: 'Devin’s Computer', sublabel: 'Writes & tests code' },
+      { id: 'github', label: 'GitHub', sublabel: 'Shows changes to approve' },
     ],
     controls: [
       {
         id: 'clarity',
-        label: 'Task brief',
-        hint: 'See how prompt clarity changes the resulting PR',
+        label: 'Your instructions',
+        hint: 'Vague idea vs clear details',
         defaultValue: 'vague',
         options: [
-          { value: 'vague', label: 'Vague ("add CSV export")' },
-          { value: 'clear', label: 'Clear spec + acceptance criteria' },
+          { value: 'vague', label: 'Vague ("make site nicer")' },
+          { value: 'clear', label: 'Clear ("Moon button top-right")' },
         ],
       },
       {
         id: 'tests',
-        label: 'Verification',
-        hint: 'Ask Devin to run automated tests before opening the PR',
+        label: 'Self-check',
+        hint: 'Should Devin click the button to test it first?',
         defaultValue: 'on',
         options: [
-          { value: 'on', label: 'Run tests & check UI' },
-          { value: 'off', label: 'Skip verification' },
+          { value: 'on', label: 'Test in browser first' },
+          { value: 'off', label: 'Skip testing' },
         ],
       },
     ],
     buildSteps: (v) => {
       const clear = v.clarity === 'clear';
       const tests = v.tests === 'on';
-      const promptText = clear
-        ? `Task: Add a "Download CSV" button to /invoices.
-Requirements:
-- Include columns: date, customer, amount_usd, status
-- Respect the active status filter
-- Escape commas in customer names
-Done when: unit tests pass and clicking the button downloads invoices.csv.`
-        : `Task: Add CSV export to the app.`;
+      const brief = clear
+        ? `Please add a Dark Mode button to my website:
+1. Put a small Moon icon in the top-right header.
+2. Clicking it switches background to dark and text to white.
+3. Remember the choice if I refresh the page.`
+        : `Please make my website look nicer and add dark mode.`;
 
       return [
         {
-          title: 'Devin reads the brief & plans',
+          title: 'Devin reads your message & makes a plan',
           say: clear
-            ? 'Devin inspects your repo, reads every acceptance criterion, and writes a concrete 4-step plan with zero guesswork.'
-            : 'Because the brief is vague, Devin has to guess which page, which columns, and whether filters should apply.',
+            ? 'Devin knows exactly where the button goes and how it should behave—so it makes a crystal-clear plan.'
+            : 'Your message didn’t say where to put the button or what colors to use, so Devin has to guess.',
           sourceUrl: 'https://docs.devin.ai/get-started/first-run',
-          sourceLabel: 'Devin docs: Prompting & planning',
+          sourceLabel: 'Devin docs: Writing clear tasks',
           states: {
-            you: 'Sent brief',
-            devin: clear ? 'Clear 4-step plan' : 'Guessing scope…',
-            github: 'Cloned main',
+            you: 'Sent message',
+            devin: clear ? 'Clear 3-step plan' : 'Guessing what you mean…',
+            github: 'Waiting',
           },
           active: ['you', 'devin'],
-          dashboardTitle: 'Devin Workspace · Session #418',
+          dashboardTitle: 'Devin · Planning',
           metrics: [
-            { label: 'Spec clarity', value: clear ? 'High (4 criteria)' : 'Ambiguous', tone: clear ? 'good' : 'warn' },
-            { label: 'Sandbox VM', value: 'Ubuntu · Ready', tone: 'good' },
-            { label: 'Open questions', value: clear ? '0' : '3 assumptions', tone: clear ? 'good' : 'warn' },
-          ],
-          logs: clear
-            ? [
-                '[devin] cloned repo acme/billing on branch devin/csv-export',
-                '[plan] 1. Add serializeInvoicesCsv() with comma escaping',
-                '[plan] 2. Wire Download CSV button respecting active filter',
-                '[plan] 3. Add unit tests + verify in headless browser',
-              ]
-            : [
-                '[devin] cloned repo acme/billing on branch devin/csv-export',
-                '[plan] assuming user wants export on /dashboard (not specified)',
-                '[plan] guessing columns: id, total',
-              ],
-          codeSnippet: promptText,
-        },
-        {
-          title: 'Writing code inside its own sandbox VM',
-          say: clear
-            ? 'Devin edits the exact files in its own cloud machine, adds comma-escaping for customer names, and wires the active filter.'
-            : 'Devin writes a basic export button on the wrong page and forgets to escape commas in customer names.',
-          sourceUrl: 'https://docs.devin.ai/product-guides/workspace',
-          sourceLabel: 'Devin docs: The Devin workspace',
-          states: {
-            you: 'Doing other work',
-            devin: 'Editing files',
-            github: 'Local branch',
-          },
-          active: ['devin'],
-          dashboardTitle: 'Devin Workspace · Editor & Shell',
-          metrics: [
-            { label: 'Files changed', value: clear ? '3 files (+94 -4)' : '1 file (+28 -0)' },
-            { label: 'Edge cases', value: clear ? 'Commas & filters handled' : 'Missed', tone: clear ? 'good' : 'bad' },
+            { label: 'Brief clarity', value: clear ? 'Crystal clear' : 'Too vague', tone: clear ? 'good' : 'warn' },
+            { label: 'Guesswork', value: clear ? 'None' : 'High', tone: clear ? 'good' : 'warn' },
             { label: 'Your laptop', value: 'Untouched', tone: 'good' },
           ],
           logs: clear
             ? [
-                '[editor] created src/utils/csv.ts (RFC-4180 escaping)',
-                '[editor] updated src/pages/Invoices.tsx (+Download CSV)',
-                '[editor] created src/utils/csv.test.ts',
+                '> Plan: 1. Add Moon button to top-right header',
+                '> Plan: 2. Toggle light/dark colors + save in browser storage',
+                '> Plan: 3. Open browser and click it to verify',
               ]
-            : [
-                '[editor] updated src/pages/Dashboard.tsx (+Export button)',
-                '[warn] no escaping applied to customer_name strings',
-              ],
-          codeSnippet: promptText,
+            : ['> Hmm, user didn’t say where the button goes. Guessing bottom footer...'],
+          codeSnippet: brief,
         },
         {
-          title: 'Running tests & checking in browser',
-          say: tests
-            ? clear
-              ? 'Devin runs the test suite and clicks the button in its built-in browser—all 12 tests pass and invoices.csv downloads cleanly.'
-              : 'Devin runs existing tests, which pass, because no test checked the missing columns or wrong page.'
-            : 'Verification was skipped—Devin pushes straight to GitHub without running the test suite or clicking the UI.',
-          sourceUrl: 'https://docs.devin.ai/product-guides/testing',
-          sourceLabel: 'Devin docs: Automated verification',
+          title: 'Devin writes the code on its own cloud computer',
+          say: clear
+            ? 'Devin edits your Header and CSS files on its own cloud computer while you work on other things.'
+            : 'Devin puts a giant button in the footer and forgets to save your preference when you refresh.',
+          sourceUrl: 'https://docs.devin.ai/product-guides/workspace',
+          sourceLabel: 'Devin docs: Workspace',
           states: {
-            you: 'Waiting for PR',
-            devin: tests ? 'Tests passed' : 'Skipped checks',
-            github: 'Ready to push',
+            you: 'Free to do other work',
+            devin: 'Editing files',
+            github: 'Drafting changes',
           },
           active: ['devin'],
-          dashboardTitle: 'Devin Workspace · Terminal & Browser',
+          dashboardTitle: 'Devin · Coding',
           metrics: [
-            { label: 'Test suite', value: tests ? '12 / 12 passed' : 'Not run', tone: tests ? 'good' : 'warn' },
-            { label: 'Browser check', value: tests ? 'Verified download' : 'Skipped', tone: tests ? 'good' : 'warn' },
-            { label: 'Confidence', value: clear && tests ? 'Ready to merge' : 'Needs rework', tone: clear && tests ? 'good' : 'warn' },
+            { label: 'Files edited', value: clear ? 'Header.tsx, styles.css' : 'Footer.tsx' },
+            { label: 'Remembers refresh', value: clear ? 'Yes ✓' : 'Forgot ✗', tone: clear ? 'good' : 'bad' },
+            { label: 'Status', value: 'Writing code' },
           ],
-          logs: tests
-            ? [
-                '$ pnpm test',
-                '✓ csv.test.ts (4 tests) 18ms',
-                '[browser] clicked "Download CSV" -> received invoices.csv (1.4 KB)',
-              ]
-            : ['[shell] skipping test run per configuration'],
-          codeSnippet: promptText,
+          logs: clear
+            ? ['• Added Moon icon button to top-right Header', '• Saved theme choice to localStorage']
+            : ['• Added "Dark Mode" button to Footer', '! Did not save theme on page refresh'],
+          codeSnippet: brief,
         },
         {
-          title: 'Pull Request opened for human review',
+          title: 'Devin tests the button in its browser',
+          say: tests
+            ? clear
+              ? 'Devin opens your site in its own browser, clicks the Moon icon, refreshes the page, and confirms Dark Mode works!'
+              : 'Devin clicks its footer button and sees it changes colors—it doesn’t realize you wanted it in the header.'
+            : 'Testing was turned off, so Devin sends the code without even clicking the button once.',
+          sourceUrl: 'https://docs.devin.ai/product-guides/testing',
+          sourceLabel: 'Devin docs: Testing',
+          states: {
+            you: 'Waiting',
+            devin: tests ? 'Clicked & checked ✓' : 'Skipped check',
+            github: 'Ready to share',
+          },
+          active: ['devin'],
+          dashboardTitle: 'Devin · Built-in Browser',
+          metrics: [
+            { label: 'Button clicked', value: tests ? 'Yes ✓' : 'Not tested', tone: tests ? 'good' : 'warn' },
+            { label: 'Errors found', value: tests ? '0' : 'Unknown', tone: tests ? 'good' : 'warn' },
+            { label: 'Ready for you', value: clear && tests ? 'Yes!' : 'Needs fixes', tone: clear && tests ? 'good' : 'warn' },
+          ],
+          logs: tests
+            ? ['• Opened http://localhost:5173 in browser', '✓ Clicked Moon button -> screen turned dark cleanly']
+            : ['! Skipped browser verification'],
+          codeSnippet: brief,
+        },
+        {
+          title: 'Devin opens a Pull Request for your approval',
           say:
             clear && tests
-              ? 'Devin opens a clean GitHub PR with a summary, passing CI, and exact diff. You review it in 60 seconds and click Merge.'
-              : 'Devin opens a PR, but you have to leave review comments asking it to move the button, fix commas, and add tests.',
+              ? 'Devin sends you a clean Pull Request on GitHub. Nothing goes live until you look at it and click Approve!'
+              : 'Devin sends a Pull Request, but you have to reply asking it to move the button and fix the missing pieces.',
           sourceUrl: 'https://docs.devin.ai/product-guides/pull-requests',
-          sourceLabel: 'Devin docs: Pull request workflow',
+          sourceLabel: 'Devin docs: Pull requests',
           states: {
-            you: clear && tests ? 'Approves & merges' : 'Requests changes',
-            devin: 'Awaiting review',
-            github: clear && tests ? 'PR #84 · Green CI' : 'PR #84 · Needs fixes',
+            you: clear && tests ? 'Clicks Approve ✓' : 'Asks for fixes',
+            devin: 'Done',
+            github: clear && tests ? 'PR ready to merge' : 'PR needs rework',
           },
           active: ['github', 'you'],
-          dashboardTitle: 'GitHub · PR #84',
+          dashboardTitle: 'GitHub · Pull Request #12',
           metrics: [
-            { label: 'PR quality', value: clear && tests ? 'Merge-ready' : 'Rework needed', tone: clear && tests ? 'good' : 'bad' },
-            { label: 'CI status', value: tests ? 'All checks green' : 'Unverified', tone: tests ? 'good' : 'warn' },
-            { label: 'Human time', value: clear && tests ? '~1 min review' : '~15 min back-and-forth', tone: clear && tests ? 'good' : 'warn' },
+            { label: 'Result', value: clear && tests ? 'Spot on ✓' : 'Missed mark', tone: clear && tests ? 'good' : 'bad' },
+            { label: 'Your review time', value: clear && tests ? '1 minute' : '15 minutes', tone: clear && tests ? 'good' : 'warn' },
+            { label: 'Safe?', value: 'Waits for your OK', tone: 'good' },
           ],
           logs: [
-            '[github] opened PR #84: "Add CSV export"',
+            '• Opened Pull Request #12: "Add Dark Mode button"',
             clear && tests
-              ? '[review] Human approved PR #84 — merged to main'
-              : '[review] Human commented: "Wrong page, missing status column, commas break Excel"',
+              ? '✓ You reviewed the preview and clicked Merge!'
+              : '• You commented: "Please move this to the top-right header and remember on refresh."',
           ],
-          codeSnippet: promptText,
+          codeSnippet: brief,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Devin’s PR came back needing rework. Adjust the controls so Devin ships a merge-ready PR on the first try, then run through all steps.',
-      hint: 'Use a clear spec with acceptance criteria AND keep verification turned on.',
+      prompt: 'Try it: Make Devin deliver the exact Dark Mode button on the first try with zero back-and-forth.',
+      hint: 'Choose Clear instructions AND keep "Test in browser first" turned on.',
       check: (v) => v.clarity === 'clear' && v.tests === 'on',
-      successMessage: 'Nailed it! Agents thrive on clear acceptance criteria and automated verification—that is the human skill that makes AI engineering reliable.',
+      successMessage: 'Exactly! Clear instructions + self-testing is the secret to getting great work from any AI agent.',
     },
   },
 
   claude: {
     toolId: 'claude',
-    title: 'See how system prompt and temperature shape an LLM reply',
-    subtitle: 'Send a customer ticket to Claude and inspect how prompt structure and temperature change reliability.',
-    actionLabel: 'Send API request',
-    simplification: 'Simulates deterministic token metrics and JSON output formatting without calling a live paid API.',
+    title: 'Example: Sort customer emails into URGENT or NORMAL',
+    subtitle: 'See how a clear instruction and low creativity turn a chatbot into a reliable sorting tool.',
+    actionLabel: 'Sort email',
+    simplification: 'Shows one email sorting call so you can clearly see how instructions and temperature change the answer.',
     actors: [
-      { id: 'app', label: 'Your App', sublabel: 'Builds prompt JSON' },
-      { id: 'api', label: 'Claude API', sublabel: 'Processes context' },
-      { id: 'out', label: 'Structured Output', sublabel: 'Parsed by your code' },
+      { id: 'app', label: 'Your Inbox App', sublabel: 'Sends email text' },
+      { id: 'api', label: 'Claude', sublabel: 'Reads & decides' },
+      { id: 'out', label: 'Label Applied', sublabel: 'URGENT or NORMAL' },
     ],
     controls: [
       {
         id: 'system',
-        label: 'System prompt',
-        hint: 'Give Claude a strict role and output format',
+        label: 'Your instruction',
+        hint: 'Loose chat vs strict 1-word rule',
         defaultValue: 'loose',
         options: [
-          { value: 'loose', label: 'Generic ("Be helpful")' },
-          { value: 'structured', label: 'Role + JSON schema' },
+          { value: 'loose', label: 'Loose ("help with this")' },
+          { value: 'structured', label: 'Strict ("reply URGENT or NORMAL")' },
         ],
       },
       {
         id: 'temp',
-        label: 'temperature',
-        hint: '0.0 is repeatable; 0.9 is varied and creative',
+        label: 'Creativity (temperature)',
+        hint: '0.0 = same every time · 0.9 = varied',
         defaultValue: '0.9',
         options: [
-          { value: '0.0', label: '0.0 (deterministic)' },
+          { value: '0.0', label: '0.0 (consistent)' },
           { value: '0.9', label: '0.9 (creative)' },
         ],
       },
     ],
     buildSteps: (v) => {
-      const structured = v.system === 'structured';
-      const deterministic = v.temp === '0.0';
-      const code = `const response = await anthropic.messages.create({
-  model: "claude-sonnet-4-20250514",
-  max_tokens: 256,
-  temperature: ${v.temp},
-  system: ${structured ? '"Classify tickets. Return ONLY valid JSON: {urgency, team}."' : '"You are a helpful assistant."'},
-  messages: [{ role: "user", content: "My invoice charged twice!" }]
+      const strict = v.system === 'structured';
+      const steady = v.temp === '0.0';
+      const code = `// Email: "Help! I was charged twice for my order!"
+const reply = await claude.ask({
+  instruction: ${strict ? '"Reply with ONLY one word: URGENT or NORMAL."' : '"Help me with this customer email."'},
+  temperature: ${v.temp}
 });`;
 
       return [
         {
-          title: 'Assemble prompt + context window',
-          say: structured
-            ? 'Your app bundles a strict system prompt (role + JSON schema) with the user’s ticket into a single stateless API call.'
-            : 'Your app sends only a generic system prompt, leaving the reply format up to the model’s whim.',
+          title: 'Your app sends the email to Claude',
+          say: strict
+            ? 'Your app sends the email ("I was charged twice!") with a strict rule: reply with ONLY "URGENT" or "NORMAL".'
+            : 'Your app sends the email with a loose rule ("Help me with this"), so Claude will write a chatty paragraph.',
           sourceUrl: 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/system-prompts',
-          sourceLabel: 'Anthropic docs: System prompts',
-          states: {
-            app: 'Sending 64 tokens',
-            api: 'Receiving payload',
-            out: 'Waiting',
-          },
+          sourceLabel: 'Claude docs: System prompts',
+          states: { app: 'Sent email', api: 'Reading…', out: 'Waiting' },
           active: ['app', 'api'],
-          dashboardTitle: 'Anthropic Console · Request Inspector',
+          dashboardTitle: 'Email Sorter · Step 1',
           metrics: [
-            { label: 'Input tokens', value: structured ? '64 tokens' : '29 tokens' },
-            { label: 'Temperature', value: v.temp, tone: deterministic ? 'good' : 'warn' },
-            { label: 'Memory', value: 'Stateless (0 prior)' },
+            { label: 'Rule style', value: strict ? '1-word strict' : 'Loose chat', tone: strict ? 'good' : 'warn' },
+            { label: 'Creativity', value: steady ? '0.0 (steady)' : '0.9 (varied)', tone: steady ? 'good' : 'warn' },
+            { label: 'Cost', value: '$0.0002', tone: 'good' },
           ],
           logs: [
-            `[sdk] POST https://api.anthropic.com/v1/messages (temperature=${v.temp})`,
-            structured
-              ? '[prompt] system schema attached: {urgency: high|low, team: billing|tech}'
-              : '[prompt] generic system prompt — no output contract',
+            '> Email: "Help! I was charged twice for my order!"',
+            strict ? '• Rule: Reply with ONLY URGENT or NORMAL' : '• Rule: Help me with this email',
           ],
           codeSnippet: code,
         },
         {
-          title: 'Model predicts tokens',
-          say: deterministic
-            ? 'At temperature 0.0, Claude consistently chooses the highest-probability tokens so repeated runs behave identically.'
-            : 'At temperature 0.9, Claude samples more varied phrasing—great for brainstorming, risky for automated pipelines.',
+          title: 'Claude writes its reply',
+          say: strict
+            ? 'Claude follows your rule and replies with one clean word: "URGENT".'
+            : 'Claude writes a friendly 3-sentence paragraph instead of a simple label.',
           sourceUrl: 'https://docs.anthropic.com/en/api/messages',
-          sourceLabel: 'Anthropic docs: Messages API',
-          states: {
-            app: 'Streaming…',
-            api: 'Generating tokens',
-            out: 'Receiving',
-          },
+          sourceLabel: 'Claude docs: Messages API',
+          states: { app: 'Waiting', api: strict ? 'Replied: URGENT' : 'Wrote paragraph', out: 'Checking…' },
           active: ['api'],
-          dashboardTitle: 'Anthropic Console · Live Stream',
+          dashboardTitle: 'Claude Reply',
           metrics: [
-            { label: 'Time to first token', value: '310ms', tone: 'good' },
-            { label: 'Consistency', value: deterministic ? '99% repeatable' : 'Varies each run', tone: deterministic ? 'good' : 'warn' },
-            { label: 'Est. cost', value: '$0.0004' },
+            { label: 'Speed', value: '0.4 seconds', tone: 'good' },
+            { label: 'Repeatable?', value: steady ? 'Yes (100%)' : 'Changes each time', tone: steady ? 'good' : 'warn' },
+            { label: 'Format', value: strict ? 'Exact label ✓' : 'Long text', tone: strict ? 'good' : 'bad' },
           ],
-          logs: structured
-            ? ['[stream] {"urgency": "high", "team": "billing"}']
-            : ['[stream] "Oh no, sorry to hear about that double charge! You should probably..."'],
+          logs: strict
+            ? ['✓ Claude replied: "URGENT"']
+            : ['• Claude replied: "Oh no! That sounds frustrating. You should refund them right away..."'],
           codeSnippet: code,
         },
         {
-          title: 'Your application parses the reply',
-          say: structured
-            ? 'Your backend calls JSON.parse() cleanly and routes the ticket directly to the billing team without crashing.'
-            : 'Your backend expects JSON, hits prose instead, and throws a SyntaxError in production.',
+          title: 'Your inbox tries to tag the email',
+          say: strict
+            ? 'Your inbox sees the exact word "URGENT" and automatically moves the email to the top of your support queue!'
+            : 'Your inbox expected "URGENT" or "NORMAL", got a whole paragraph, and failed to tag the email.',
           sourceUrl: 'https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/increase-consistency',
-          sourceLabel: 'Anthropic docs: Structured consistency',
-          states: {
-            app: structured ? 'Routed to Billing' : 'Parse error!',
-            api: 'Done (200 OK)',
-            out: structured ? 'Valid JSON' : 'Unstructured prose',
-          },
-          active: ['out', 'app'],
-          dashboardTitle: 'App Pipeline · Ticket Router',
+          sourceLabel: 'Claude docs: Consistency',
+          states: { app: 'Done', api: 'Done', out: strict ? 'Tagged URGENT ✓' : 'Failed to tag ✗' },
+          active: ['out'],
+          dashboardTitle: 'Inbox Result',
           metrics: [
-            { label: 'JSON.parse()', value: structured ? 'Passed' : 'Failed (SyntaxError)', tone: structured ? 'good' : 'bad' },
-            { label: 'Repeatability', value: deterministic ? 'High' : 'Low', tone: deterministic ? 'good' : 'warn' },
-            { label: 'Total latency', value: '620ms', tone: 'good' },
+            { label: 'Auto-tagged?', value: strict ? 'Yes — URGENT ✓' : 'Failed ✗', tone: strict ? 'good' : 'bad' },
+            { label: 'Consistency', value: steady ? 'High ✓' : 'Unpredictable', tone: steady ? 'good' : 'warn' },
+            { label: 'Human work saved', value: strict ? '100%' : '0%', tone: strict ? 'good' : 'bad' },
           ],
-          logs: structured
-            ? ['[router] parsed {"urgency":"high","team":"billing"} -> assigned to Billing queue']
-            : ['[error] SyntaxError: Unexpected token "O" in JSON at position 0'],
+          logs: strict
+            ? ['✓ Moved email to URGENT folder automatically']
+            : ['! Error: Could not match paragraph to URGENT or NORMAL folder'],
           codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Your ticket router crashed trying to parse prose as JSON. Make the output reliable and repeatable, then run the simulation.',
-      hint: 'Switch to the structured JSON system prompt and lower temperature to 0.0.',
+      prompt: 'Try it: Make your inbox tag the email as URGENT cleanly and consistently every single time.',
+      hint: 'Pick the Strict 1-word instruction AND set Creativity to 0.0 (consistent).',
       check: (v) => v.system === 'structured' && v.temp === '0.0',
-      successMessage: 'Great work! Structured system prompts plus temperature 0.0 turn a conversational LLM into a dependable software component.',
+      successMessage: 'Got it! Clear output rules + low temperature turn an AI model into a dependable part of your app.',
     },
   },
 
   supabase: {
     toolId: 'supabase',
-    title: 'Query Postgres + Vector memory with Row Level Security',
-    subtitle: 'See how semantic vector search finds answers by meaning—and how RLS protects private rows.',
-    actionLabel: 'Run query',
-    simplification: 'Simulates a 3-document table with cosine similarity scores instead of a live Postgres cluster.',
+    title: 'Example: Search your company handbook for "days off"',
+    subtitle: 'See why meaning-based search (vectors) finds the right doc even when exact words don’t match—and why the privacy lock matters.',
+    actionLabel: 'Search handbook',
+    simplification: 'Simulates a tiny 2-company handbook table so you can see both smart search and privacy protection clearly.',
     actors: [
-      { id: 'user', label: 'Signed-in User', sublabel: 'JWT auth token' },
-      { id: 'rls', label: 'Supabase Auth & RLS', sublabel: 'Per-row policy gate' },
-      { id: 'pg', label: 'Postgres + pgvector', sublabel: 'Tables & embeddings' },
+      { id: 'user', label: 'Employee', sublabel: 'Searches "days off"' },
+      { id: 'rls', label: 'Privacy Lock', sublabel: 'Row Level Security' },
+      { id: 'pg', label: 'Supabase DB', sublabel: 'Stores company docs' },
     ],
     controls: [
       {
         id: 'search',
-        label: 'Search mode',
-        hint: 'Compare exact keyword match vs semantic vector similarity',
+        label: 'Search style',
+        hint: 'Exact word match vs meaning match',
         defaultValue: 'keyword',
         options: [
-          { value: 'keyword', label: 'Exact keyword SQL' },
-          { value: 'vector', label: 'Vector similarity (pgvector)' },
+          { value: 'keyword', label: 'Exact words' },
+          { value: 'vector', label: 'By meaning (AI vectors)' },
         ],
       },
       {
         id: 'rls',
-        label: 'Row Level Security',
-        hint: 'Restrict rows to the signed-in user’s organization',
+        label: 'Privacy lock (RLS)',
+        hint: 'Block other companies’ private docs',
         defaultValue: 'off',
         options: [
-          { value: 'off', label: 'Off (unsafe)' },
-          { value: 'on', label: 'On (org_id = auth.uid())' },
+          { value: 'off', label: 'OFF (unsafe)' },
+          { value: 'on', label: 'ON (only my company)' },
         ],
       },
     ],
     buildSteps: (v) => {
-      const vec = v.search === 'vector';
-      const rls = v.rls === 'on';
-      const sql = vec
-        ? `select content, 1 - (embedding <=> query_vec) as similarity
-from docs
-${rls ? '-- RLS automatically adds: where org_id = auth.jwt()->>\'org_id\'' : '-- WARNING: RLS disabled! All tenants visible'}
-order by similarity desc
-limit 3;`
-        : `select content from docs
-where content ilike '%cancel subscription%';`;
+      const smart = v.search === 'vector';
+      const locked = v.rls === 'on';
+      const code = smart
+        ? `-- Meaning search (pgvector)
+select title, content from handbook
+${locked ? '-- Privacy Lock ON: only shows rows for your company' : '-- WARNING: Privacy Lock OFF!'}
+order by meaning_distance(doc, "days off")
+limit 1;`
+        : `-- Exact word search
+select title from handbook
+where content contains "days off";`;
 
       return [
         {
-          title: 'User asks: "How do I stop my monthly bill?"',
-          say: 'Your app sends the user’s question along with their login token straight to Supabase.',
+          title: 'Employee types: "How many days off do I get?"',
+          say: 'Your handbook page is actually titled "Annual Vacation Policy" (it never uses the phrase "days off").',
           sourceUrl: 'https://supabase.com/docs/guides/ai',
           sourceLabel: 'Supabase docs: AI & Vectors',
           states: {
-            user: 'Asks question',
-            rls: rls ? 'Verifying JWT' : 'Bypassed',
+            user: 'Asked "days off"',
+            rls: locked ? 'Lock ON ✓' : 'Lock OFF!',
             pg: 'Ready',
           },
           active: ['user', 'rls'],
-          dashboardTitle: 'Supabase Studio · docs table',
+          dashboardTitle: 'Supabase · handbook table',
           metrics: [
-            { label: 'Query intent', value: 'Stop monthly bill' },
-            { label: 'RLS policy', value: rls ? 'Enforced' : 'Disabled!', tone: rls ? 'good' : 'bad' },
-            { label: 'Rows in table', value: '2 tenants (142 docs)' },
+            { label: 'User typed', value: '"days off"' },
+            { label: 'Actual doc title', value: '"Annual Vacation"' },
+            { label: 'Privacy lock', value: locked ? 'ON ✓' : 'OFF (risk!)', tone: locked ? 'good' : 'bad' },
           ],
           logs: [
-            '[client] user_id=alice (org: acme) asks: "How do I stop my monthly bill?"',
-            rls ? '[auth] RLS active -> scoping query to org=acme only' : '[warn] RLS OFF -> query can read every customer’s private docs!',
+            '> Alice (Company A) searched: "How many days off do I get?"',
+            locked ? '✓ Privacy lock ON — hiding Company B’s private docs' : '! Privacy lock OFF — all companies’ docs are exposed!',
           ],
-          codeSnippet: sql,
+          codeSnippet: code,
         },
         {
-          title: 'Postgres searches the docs table',
-          say: vec
-            ? 'pgvector compares meaning coordinates and finds "Cancellation & refund policy" (0.94 match) even though the exact words differed.'
-            : 'Exact keyword search looks for "stop my monthly bill"—the doc says "Cancellation policy", so it returns 0 matches.',
+          title: 'Supabase searches the handbook',
+          say: smart
+            ? 'AI meaning search understands that "days off" means "Annual Vacation" and finds the exact policy in 10 milliseconds!'
+            : 'Exact word search looks for the literal letters "days off", doesn’t see them, and comes back empty.',
           sourceUrl: 'https://supabase.com/docs/guides/database/postgres/row-level-security',
           sourceLabel: 'Supabase docs: Row Level Security',
           states: {
-            user: 'Waiting…',
-            rls: rls ? 'Filtered to acme' : 'Leaked other org!',
-            pg: vec ? 'Matched 0.94 similarity' : '0 keyword matches',
+            user: 'Waiting',
+            rls: locked ? 'Protected ✓' : 'Leaked Company B!',
+            pg: smart ? 'Found Vacation Policy!' : '0 matches',
           },
           active: ['rls', 'pg'],
-          dashboardTitle: 'Supabase Studio · Query Result',
+          dashboardTitle: 'Supabase · Search Result',
           metrics: [
-            { label: 'Relevant doc found', value: vec ? 'Yes (0.94 match)' : '0 rows', tone: vec ? 'good' : 'warn' },
-            { label: 'Cross-tenant leak', value: rls ? 'Blocked (0)' : 'LEAKED 1 row!', tone: rls ? 'good' : 'bad' },
-            { label: 'Query time', value: '12ms', tone: 'good' },
+            { label: 'Found policy?', value: smart ? 'Yes! ✓' : 'Nothing found ✗', tone: smart ? 'good' : 'warn' },
+            { label: 'Private leak?', value: locked ? 'None ✓' : 'LEAKED 1 doc!', tone: locked ? 'good' : 'bad' },
+            { label: 'Speed', value: '0.01 seconds', tone: 'good' },
           ],
-          logs: vec
+          logs: smart
             ? [
-                '[pgvector] top match: "Cancellation & refund policy" (similarity: 0.94)',
-                rls ? '[rls] excluded 1 matching row from org=other_co' : '[alert] returned private doc belonging to org=other_co!',
+                '✓ Meaning match: "Annual Vacation Policy: 20 paid days per year."',
+                locked ? '✓ Blocked Company B’s private handbook' : '! Alert: Returned Company B’s confidential handbook too!',
               ]
-            : ['[postgres] ILIKE returned 0 rows — wording did not match verbatim'],
-          codeSnippet: sql,
+            : ['• Exact search found 0 rows containing "days off"'],
+          codeSnippet: code,
         },
         {
-          title: 'Safe context handed to your LLM',
+          title: 'Answer shown to the employee',
           say:
-            vec && rls
-              ? 'Only Alice’s organization’s matching cancellation policy is passed to the AI model—accurate answer, zero data leakage.'
-              : !rls
-              ? 'Security risk: without RLS, one customer’s AI assistant could read another customer’s private documents.'
-              : 'Because keyword search missed the document, the AI has no context and has to guess.',
+            smart && locked
+              ? 'Alice immediately gets her own company’s exact vacation policy—accurate and 100% private.'
+              : !locked
+              ? 'Uh oh—without the privacy lock, Alice could see another company’s private files.'
+              : 'Exact word search missed the document because the phrasing didn’t match word-for-word.',
           sourceUrl: 'https://supabase.com/docs/guides/ai/vector-columns',
-          sourceLabel: 'Supabase docs: Vector columns',
+          sourceLabel: 'Supabase docs: Vector search',
           states: {
-            user: vec && rls ? 'Accurate & safe reply' : 'Broken / unsafe',
-            rls: rls ? 'Protected' : 'Exposed',
+            user: smart && locked ? 'Got right answer ✓' : 'Problem!',
+            rls: locked ? 'Safe' : 'Unsafe',
             pg: 'Done',
           },
           active: ['user'],
-          dashboardTitle: 'Supabase Studio · Audit Summary',
+          dashboardTitle: 'Final Outcome',
           metrics: [
-            { label: 'Answer accuracy', value: vec ? 'Grounded' : 'Missing doc', tone: vec ? 'good' : 'warn' },
-            { label: 'Data security', value: rls ? 'Tenant-isolated' : 'Exposed', tone: rls ? 'good' : 'bad' },
-            { label: 'Total cost', value: '$0 (Free tier)', tone: 'good' },
+            { label: 'Helpful answer?', value: smart ? 'Yes ✓' : 'No ✗', tone: smart ? 'good' : 'warn' },
+            { label: 'Data safe?', value: locked ? 'Yes ✓' : 'No ✗', tone: locked ? 'good' : 'bad' },
+            { label: 'Cost', value: '$0 (Free tier)', tone: 'good' },
           ],
           logs: [
-            vec && rls
-              ? '[app] passed 1 verified doc snippet to Claude -> grounded reply sent'
-              : '[app] check failed — enable both pgvector and RLS before shipping',
+            smart && locked
+              ? '✓ "You get 20 paid vacation days per year." (Source: Company A Handbook)'
+              : '! Fix the search style and privacy lock above and try again.',
           ],
-          codeSnippet: sql,
+          codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Make the query find the cancellation doc by meaning AND guarantee no other company’s private docs leak.',
-      hint: 'Switch search mode to Vector similarity and turn Row Level Security On.',
+      prompt: 'Try it: Find the "Annual Vacation" policy when someone searches "days off" AND keep other companies’ docs private.',
+      hint: 'Switch Search style to "By meaning (AI vectors)" and turn Privacy lock ON.',
       check: (v) => v.search === 'vector' && v.rls === 'on',
-      successMessage: 'Spot on! Combining pgvector with Row Level Security gives you accurate RAG retrieval with database-level privacy.',
+      successMessage: 'Perfect! Meaning search finds answers even with different wording, and Row Level Security keeps every customer’s data private.',
     },
   },
 
   langfuse: {
     toolId: 'langfuse',
-    title: 'Trace every prompt, latency span, and hallucination eval',
-    subtitle: 'See why observability is essential the moment real users start talking to your AI app.',
-    actionLabel: 'Simulate user prompt',
-    simplification: 'Models one traced RAG request with three child spans (Retrieval, LLM, Eval).',
+    title: 'Example: Find out why your chatbot gave wrong store hours',
+    subtitle: 'See why a "flight recorder" (tracing) and automatic quality checks save you when an AI app goes live.',
+    actionLabel: 'Replay customer chat',
+    simplification: 'Shows one customer question so you can clearly see the difference between flying blind and having traces.',
     actors: [
-      { id: 'app', label: 'Live AI App', sublabel: 'Answers user query' },
-      { id: 'trace', label: 'Langfuse Trace', sublabel: 'Records every span' },
-      { id: 'eval', label: 'Auto-Evaluator', sublabel: 'Scores faithfulness' },
+      { id: 'app', label: 'Store Chatbot', sublabel: 'Replies to shopper' },
+      { id: 'trace', label: 'Langfuse Recorder', sublabel: 'Saves every step' },
+      { id: 'eval', label: 'Quality Check', sublabel: 'Spots wrong facts' },
     ],
     controls: [
       {
         id: 'tracing',
-        label: 'Trace capture',
-        hint: 'Wrap your LLM calls with Langfuse observability',
+        label: 'Flight recorder (Tracing)',
+        hint: 'Save the exact docs & prompt for every chat',
         defaultValue: 'off',
         options: [
-          { value: 'off', label: 'Off (flying blind)' },
-          { value: 'on', label: 'On (full span tree)' },
+          { value: 'off', label: 'OFF (no logs)' },
+          { value: 'on', label: 'ON (record steps)' },
         ],
       },
       {
         id: 'evals',
-        label: 'Faithfulness eval',
-        hint: 'Automatically flag answers that contradict your source docs',
+        label: 'Auto fact-check (Evals)',
+        hint: 'Alert you automatically if an answer looks wrong',
         defaultValue: 'off',
         options: [
-          { value: 'off', label: 'Disabled' },
-          { value: 'on', label: 'Enabled (alert < 0.8)' },
+          { value: 'off', label: 'OFF' },
+          { value: 'on', label: 'ON (send alert)' },
         ],
       },
     ],
     buildSteps: (v) => {
-      const traceOn = v.tracing === 'on';
-      const evalOn = v.evals === 'on';
-      const code = `import { observeOpenAI } from "langfuse";
-
-const trace = langfuse.trace({ name: "support-qa", userId: "u_92" });
-const span = trace.span({ name: "vector-retrieval" });
-// ...fetch docs...
-span.end();
-// Every prompt, token count, latency & eval score is recorded automatically.`;
+      const rec = v.tracing === 'on';
+      const check = v.evals === 'on';
+      const code = `// Wrap your AI chat in 2 lines so Langfuse records every step:
+const trace = langfuse.trace({ name: "store-hours-chat" });
+trace.log({ question: "Are you open Sunday?", answer: "Yes, until 9pm!" });`;
 
       return [
         {
-          title: 'A real user gets a wrong refund answer',
-          say: 'A customer asks about your 14-day refund window, and your AI app mistakenly promises a 90-day refund.',
+          title: 'Shopper asks: "Are you open on Sunday?"',
+          say: 'Your store is closed on Sundays, but your chatbot accidentally replies: "Yes, open until 9pm!"',
           sourceUrl: 'https://langfuse.com/docs/tracing',
           sourceLabel: 'Langfuse docs: Tracing',
           states: {
-            app: 'Sent wrong reply',
-            trace: traceOn ? 'Capturing spans' : 'Not recording',
-            eval: evalOn ? 'Queued check' : 'Off',
+            app: 'Gave wrong hours!',
+            trace: rec ? 'Recorded all steps ✓' : 'Recorded nothing',
+            eval: check ? 'Checking answer…' : 'Off',
           },
           active: ['app', 'trace'],
-          dashboardTitle: 'Langfuse · Trace Waterfall',
+          dashboardTitle: 'Langfuse · Live Chat Log',
           metrics: [
-            { label: 'Spans recorded', value: traceOn ? '3 spans' : '0 (blind)', tone: traceOn ? 'good' : 'bad' },
-            { label: 'Total latency', value: traceOn ? '1.84s' : 'Unknown' },
-            { label: 'Token cost', value: traceOn ? '$0.0019' : 'Unknown' },
+            { label: 'Steps saved', value: rec ? '3 steps ✓' : '0 (blind)', tone: rec ? 'good' : 'bad' },
+            { label: 'Speed', value: rec ? '1.2 seconds' : 'Unknown' },
+            { label: 'Cost', value: rec ? '$0.001' : 'Unknown' },
           ],
-          logs: traceOn
+          logs: rec
             ? [
-                '[trace #t_881] span 1: retrieval (140ms) -> 0 docs returned (stale filter)',
-                '[trace #t_881] span 2: llm-call (1,700ms, 512 tokens) -> "You have 90 days..."',
+                '• Step 1: Chatbot read an outdated 2023 webpage ("Open Sundays")',
+                '• Step 2: Chatbot replied "Yes, open until 9pm!"',
               ]
-            : ['[app] 200 OK — no trace logged. Nobody knows what prompt or docs were used.'],
+            : ['• Chatbot replied, but nothing was saved. You have no idea why it said 9pm.'],
           codeSnippet: code,
         },
         {
-          title: 'Automated faithfulness evaluation runs',
-          say: evalOn
-            ? 'Langfuse’s evaluator compares the reply against retrieved docs, scores faithfulness at 0.15/1.0, and fires an alert.'
-            : 'Without automated evals, the hallucination sits silently in production until an angry customer emails you.',
+          title: 'Spotting and fixing the mistake',
+          say:
+            rec && check
+              ? 'Langfuse automatically flags the bad answer and shows you the outdated 2023 page it read—you fix it in 30 seconds!'
+              : !rec
+              ? 'Without recording, you cannot see what the chatbot read or why it lied.'
+              : 'The mistake is logged, but without Auto fact-check you won’t notice until an angry shopper shows up at a closed door.',
           sourceUrl: 'https://langfuse.com/docs/scores/model-based-evals',
-          sourceLabel: 'Langfuse docs: Model-based evals',
+          sourceLabel: 'Langfuse docs: Auto-evals',
           states: {
-            app: 'Serving traffic',
-            trace: traceOn ? 'Root cause visible' : 'Empty dashboard',
-            eval: evalOn ? 'Flagged 0.15!' : 'Unchecked',
+            app: 'Live',
+            trace: rec ? 'Found outdated page ✓' : 'Mystery',
+            eval: check ? 'Alert sent! ✓' : 'Unnoticed',
           },
           active: ['trace', 'eval'],
-          dashboardTitle: 'Langfuse · Quality & Alerts',
+          dashboardTitle: 'Langfuse · Quality Alert',
           metrics: [
-            { label: 'Faithfulness', value: evalOn ? '0.15 (FAIL)' : 'Not scored', tone: evalOn ? 'warn' : 'bad' },
-            { label: 'Root cause', value: traceOn ? '0 docs retrieved' : 'Mystery', tone: traceOn ? 'good' : 'bad' },
-            { label: 'Time to diagnose', value: traceOn && evalOn ? '30 seconds' : 'Days', tone: traceOn && evalOn ? 'good' : 'bad' },
+            { label: 'Caught mistake?', value: check ? 'Yes — alerted! ✓' : 'Missed ✗', tone: check ? 'good' : 'bad' },
+            { label: 'Found why?', value: rec ? 'Old 2023 page ✓' : 'No clue ✗', tone: rec ? 'good' : 'bad' },
+            { label: 'Time to fix', value: rec && check ? '30 seconds' : 'Days', tone: rec && check ? 'good' : 'bad' },
           ],
           logs: [
-            evalOn
-              ? '[eval] faithfulness=0.15 (< 0.80 threshold) -> Slack alert sent'
-              : '[eval] disabled — hallucination undetected',
-            traceOn
-              ? '[inspector] culprit identified: vector-retrieval returned 0 docs'
-              : '[inspector] cannot reproduce without saved prompt trace',
+            check ? '✓ Alert: Chatbot answer contradicted current store hours!' : '! No alert — mistake went unnoticed',
+            rec ? '✓ Root cause visible: delete outdated 2023 hours page' : '! Turn on Tracing to see what the chatbot read',
           ],
           codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Catch the hallucinated refund promise automatically and make its root cause visible in seconds.',
-      hint: 'Enable both Trace capture and Faithfulness evals, then run the simulation.',
+      prompt: 'Try it: Catch the wrong Sunday hours automatically AND see which outdated page caused it.',
+      hint: 'Turn both Flight recorder (Tracing) and Auto fact-check (Evals) ON.',
       check: (v) => v.tracing === 'on' && v.evals === 'on',
-      successMessage: 'Verified! Traces tell you WHY an AI answer failed, and evals tell you WHEN it failed—before customers notice.',
+      successMessage: 'Exactly right! Tracing shows you WHY something broke, and Evals warn you BEFORE customers complain.',
     },
   },
 
   vercel: {
     toolId: 'vercel',
-    title: 'Push a Git branch and get a live Preview URL',
-    subtitle: 'See how Git-triggered deploys turn every pull request into a shareable website.',
-    actionLabel: 'Push commit',
-    simplification: 'Condenses npm install, build, and global CDN distribution into 3 clear steps.',
+    title: 'Example: Publish a new headline on your website',
+    subtitle: 'See how Vercel gives every edit a private Preview Link so you can check it before visitors see it.',
+    actionLabel: 'Save & publish',
+    simplification: 'Condenses the build step into 3 clear moments so you can see Preview Links vs Live Production.',
     actors: [
-      { id: 'git', label: 'GitHub PR', sublabel: 'Branch commit' },
-      { id: 'build', label: 'Vercel Build', sublabel: 'Compiles app' },
-      { id: 'edge', label: 'Global Edge URL', sublabel: 'HTTPS live site' },
+      { id: 'git', label: 'GitHub', sublabel: 'Saves your edit' },
+      { id: 'build', label: 'Vercel', sublabel: 'Builds website' },
+      { id: 'edge', label: 'Live Link', sublabel: 'Opens in browser' },
     ],
     controls: [
       {
         id: 'branch',
-        label: 'Git branch',
-        hint: 'Feature branches get Preview URLs; main updates production',
+        label: 'Where to publish',
+        hint: 'Private preview vs public main site',
         defaultValue: 'feature',
         options: [
-          { value: 'feature', label: 'feature/new-hero (Preview)' },
-          { value: 'main', label: 'main (Production)' },
+          { value: 'feature', label: 'Private preview link' },
+          { value: 'main', label: 'Straight to live site' },
         ],
       },
       {
         id: 'env',
-        label: 'Env variables',
-        hint: 'Secrets like API keys live in Vercel settings, never in Git',
+        label: 'Secret API key',
+        hint: 'Stored safely in Vercel settings (never in code)',
         defaultValue: 'missing',
         options: [
-          { value: 'missing', label: 'Missing API key' },
-          { value: 'set', label: 'Configured securely' },
+          { value: 'missing', label: 'Forgot to add key' },
+          { value: 'set', label: 'Saved in Vercel settings' },
         ],
       },
     ],
     buildSteps: (v) => {
       const prod = v.branch === 'main';
-      const envOk = v.env === 'set';
-      const url = prod ? 'https://myapp.com' : 'https://myapp-git-new-hero.vercel.app';
-      const code = `# No server setup needed. Push your branch:
-git push origin ${prod ? 'main' : 'feature/new-hero'}
+      const ok = v.env === 'set';
+      const url = prod ? 'https://myshop.com' : 'https://myshop-preview-12.vercel.app';
+      const code = `# You just save your edit to GitHub:
+git push
 
-# Environment variables are injected securely at build & runtime:
-${envOk ? 'ANTHROPIC_API_KEY=sk-ant-•••• (set in Vercel Dashboard)' : '# ERROR: ANTHROPIC_API_KEY is not set in Vercel Project Settings'}`;
+# Vercel automatically builds & publishes it to:
+${url}`;
 
       return [
         {
-          title: 'GitHub webhook notifies Vercel',
-          say: `You (or Devin) push a commit to ${prod ? 'main' : 'feature/new-hero'}. GitHub notifies Vercel automatically within 1 second.`,
+          title: 'You save your new headline to GitHub',
+          say: 'The second you (or Devin) save a change to GitHub, Vercel notices automatically—no manual uploading.',
           sourceUrl: 'https://vercel.com/docs/deployments/preview-deployments',
-          sourceLabel: 'Vercel docs: Preview deployments',
-          states: {
-            git: 'Commit pushed',
-            build: 'Queued build',
-            edge: 'Previous version',
-          },
+          sourceLabel: 'Vercel docs: Preview links',
+          states: { git: 'Edit saved', build: 'Starting build…', edge: 'Old headline' },
           active: ['git', 'build'],
-          dashboardTitle: 'Vercel · Deployment Pipeline',
+          dashboardTitle: 'Vercel · Building Website',
           metrics: [
-            { label: 'Target', value: prod ? 'Production' : 'Preview URL', tone: prod ? 'warn' : 'good' },
-            { label: 'Env secrets', value: envOk ? 'Injected' : 'Missing key!', tone: envOk ? 'good' : 'bad' },
-            { label: 'Build time', value: 'Running…' },
+            { label: 'Destination', value: prod ? 'Public site' : 'Private preview', tone: prod ? 'warn' : 'good' },
+            { label: 'Secret key', value: ok ? 'Saved ✓' : 'Missing ✗', tone: ok ? 'good' : 'bad' },
+            { label: 'Setup needed', value: 'Zero' },
           ],
-          logs: [
-            `[git] push detected on ${prod ? 'main' : 'feature/new-hero'}`,
-            '[vercel] cloning commit & running vite build...',
-          ],
+          logs: ['• New edit detected on GitHub', '• Vercel started building your website...'],
           codeSnippet: code,
         },
         {
-          title: 'Build runs with environment variables',
-          say: envOk
-            ? 'Vercel builds the bundle cleanly in 18 seconds and injects your encrypted API key without it ever touching Git.'
-            : 'The build fails immediately because ANTHROPIC_API_KEY is missing from Vercel’s Environment Variables settings.',
+          title: 'Vercel builds your website',
+          say: ok
+            ? 'Vercel builds your site in 15 seconds using your secret API key safely behind the scenes.'
+            : 'The build stops because your secret API key wasn’t added in Vercel Settings—your existing live website stays completely safe!',
           sourceUrl: 'https://vercel.com/docs/environment-variables',
-          sourceLabel: 'Vercel docs: Environment variables',
-          states: {
-            git: envOk ? 'Check green' : 'Check failed',
-            build: envOk ? 'Built in 18s' : 'Failed (missing env)',
-            edge: envOk ? 'Distributing…' : 'Unchanged (safe)',
-          },
+          sourceLabel: 'Vercel docs: Secret settings',
+          states: { git: ok ? 'Green check ✓' : 'Red X ✗', build: ok ? 'Built in 15s ✓' : 'Stopped (missing key)', edge: ok ? 'Updating…' : 'Still safe' },
           active: ['build'],
-          dashboardTitle: 'Vercel · Build Output',
+          dashboardTitle: 'Vercel · Build Check',
           metrics: [
-            { label: 'Build status', value: envOk ? 'Ready (18s)' : 'Error', tone: envOk ? 'good' : 'bad' },
-            { label: 'Live site', value: envOk ? 'Updating' : 'Protected (old version stays up)', tone: 'good' },
-            { label: 'Cost', value: '$0 (Hobby tier)', tone: 'good' },
+            { label: 'Build', value: ok ? 'Success ✓' : 'Stopped ✗', tone: ok ? 'good' : 'bad' },
+            { label: 'Old live site', value: 'Never broken ✓', tone: 'good' },
+            { label: 'Cost', value: '$0 (Free tier)', tone: 'good' },
           ],
-          logs: envOk
-            ? ['[build] ✓ built in 18.2s', '[edge] uploaded static assets + serverless routes']
-            : ['[error] Missing required env var: ANTHROPIC_API_KEY', '[vercel] aborted deploy — production site untouched'],
+          logs: ok
+            ? ['✓ Website built in 15 seconds']
+            : ['! Stopped: Missing secret API key in Vercel Settings', '✓ Your current live site was NOT affected'],
           codeSnippet: code,
         },
         {
-          title: envOk ? 'Live URL posted right on the PR' : 'Fix env vars and redeploy',
-          say: envOk
+          title: ok ? 'Your clickable link is ready!' : 'Add the key & try again',
+          say: ok
             ? prod
-              ? `Production is live at ${url}.`
-              : `Vercel posts ${url} as a comment on your PR so anyone on your team can test the changes before merging.`
-            : 'Add the key once in Vercel Project Settings -> Environment Variables, and the next push goes live automatically.',
+              ? `Everyone visiting ${url} now sees your new headline immediately.`
+              : `Vercel gives you a private link (${url}) so you can test the new headline on your phone before customers see it!`
+            : 'Save your API key once in Vercel Project Settings, and every future push publishes automatically.',
           sourceUrl: 'https://vercel.com/docs/deployments/overview',
-          sourceLabel: 'Vercel docs: Deployments overview',
-          states: {
-            git: envOk ? 'Preview link posted' : 'Blocked',
-            build: envOk ? 'Complete' : 'Needs env var',
-            edge: envOk ? url : 'Not deployed',
-          },
-          active: envOk ? ['edge', 'git'] : ['build'],
-          dashboardTitle: 'Vercel · Deployment Result',
+          sourceLabel: 'Vercel docs: Overview',
+          states: { git: ok ? 'Link posted ✓' : 'Waiting', build: ok ? 'Done' : 'Needs key', edge: ok ? url : 'Not published' },
+          active: ok ? ['edge'] : ['build'],
+          dashboardTitle: 'Vercel · Result',
           metrics: [
-            { label: 'URL', value: envOk ? (prod ? 'myapp.com' : 'Preview live') : 'None', tone: envOk ? 'good' : 'bad' },
-            { label: 'Safe to share', value: envOk && !prod ? 'Yes (isolated preview)' : envOk ? 'Live to all users' : 'No', tone: envOk ? 'good' : 'warn' },
-            { label: 'SSL / HTTPS', value: envOk ? 'Automatic' : '—', tone: 'good' },
+            { label: 'Shareable link', value: ok ? 'Ready ✓' : 'None', tone: ok ? 'good' : 'bad' },
+            { label: 'Safe to preview?', value: ok && !prod ? 'Yes (private) ✓' : ok ? 'Live to all' : 'No', tone: ok ? 'good' : 'warn' },
+            { label: 'HTTPS lock', value: ok ? 'Automatic ✓' : '—', tone: 'good' },
           ],
-          logs: envOk
-            ? [`[vercel] Live at ${url}`, '[github] posted preview link on PR comment']
-            : ['[tip] Configure env vars in Vercel settings and click Redeploy'],
+          logs: ok ? [`✓ Ready at ${url}`] : ['• Tip: Switch Secret API key to "Saved in Vercel settings" and re-run'],
           codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Deploy a safe, shareable Preview URL for a feature branch without breaking production.',
-      hint: 'Keep the branch on feature/new-hero and set Env variables to Configured securely.',
+      prompt: 'Try it: Publish a private Preview Link you can check on your phone without changing the live public site yet.',
+      hint: 'Keep "Where to publish" on Private preview link AND set Secret API key to Saved in Vercel settings.',
       check: (v) => v.branch === 'feature' && v.env === 'set',
-      successMessage: 'Awesome! Preview URLs let you click through every PR on a real URL before a single user sees it in production.',
+      successMessage: 'Awesome! Preview links let you click through every change safely before a single customer sees it.',
     },
   },
 
   'devin-on-modal': {
     toolId: 'devin',
-    title: 'Combined Stack: Devin builds & deploys a GPU endpoint on Modal',
-    subtitle: 'Watch how an AI agent (Devin) and serverless GPU compute (Modal) hand off work across GitHub.',
-    actionLabel: 'Start combined workflow',
-    simplification: 'Shows one end-to-end build loop from plain-English task to live Modal HTTPS endpoint.',
+    title: 'Example: Devin builds a voice-note transcriber on Modal',
+    subtitle: 'Watch how Devin writes the code and Modal runs the cloud GPU—without you touching a server.',
+    actionLabel: 'Watch them work together',
+    simplification: 'Shows one simple 4-step handoff from your plain-English idea to a working live link.',
     actors: [
-      { id: 'you', label: 'You', sublabel: 'Plain-English goal' },
-      { id: 'devin', label: 'Devin', sublabel: 'Writes & tests code' },
-      { id: 'github', label: 'GitHub', sublabel: 'PR & review' },
-      { id: 'modal', label: 'Modal', sublabel: 'Autoscaling GPU' },
+      { id: 'you', label: 'You', sublabel: 'Plain-English idea' },
+      { id: 'devin', label: 'Devin', sublabel: 'Writes & tests Python' },
+      { id: 'github', label: 'GitHub', sublabel: 'Your approval gate' },
+      { id: 'modal', label: 'Modal', sublabel: 'Runs GPU & sleeps ($0)' },
     ],
     controls: [
       {
         id: 'mode',
-        label: 'Deploy approval',
-        hint: 'Decide whether Devin deploys directly or opens a PR first',
+        label: 'Approval step',
+        hint: 'Review on GitHub before publishing?',
         defaultValue: 'pr-first',
         options: [
-          { value: 'pr-first', label: 'PR review first (recommended)' },
-          { value: 'direct', label: 'Direct modal deploy' },
+          { value: 'pr-first', label: 'Review on GitHub first (safer)' },
+          { value: 'direct', label: 'Publish immediately' },
         ],
       },
     ],
     buildSteps: (v) => {
-      const prFirst = v.mode === 'pr-first';
-      const code = `# Written by Devin, deployed to Modal:
-import modal
+      const safe = v.mode === 'pr-first';
+      const code = `import modal
 
-app = modal.App("whisper-transcriber")
-image = modal.Image.debian_slim().pip_install("openai-whisper", "fastapi")
+app = modal.App("voice-notes")
 
-@app.function(image=image, gpu="T4", scaledown_window=60)
+@app.function(gpu="T4", min_containers=0)
 @modal.fastapi_endpoint(method="POST")
 def transcribe(audio_url: str):
-    return {"transcript": "Hello from Modal GPU!"}`;
+    return {"text": "Remember to buy coffee beans!"}`;
 
       return [
         {
-          title: 'You describe the outcome',
-          say: 'You tell Devin: "Create a Modal Python endpoint that transcribes short audio clips on a T4 GPU and scales to zero when idle."',
+          title: 'You describe the goal',
+          say: 'You tell Devin: "Build a link where I can send a voice memo and get back the text. Use Modal so it costs $0 when I’m not using it."',
           sourceUrl: 'https://modal.com/docs/guide/webhooks',
-          sourceLabel: 'Modal docs: Web endpoints',
-          states: { you: 'Sent goal', devin: 'Planning', github: 'Waiting', modal: 'Idle' },
+          sourceLabel: 'Modal docs: Web links',
+          states: { you: 'Sent idea', devin: 'Planning', github: 'Waiting', modal: 'Asleep ($0)' },
           active: ['you', 'devin'],
-          dashboardTitle: 'Combined Stack · Step 1 of 4',
+          dashboardTitle: 'Devin + Modal · Step 1',
           metrics: [
             { label: 'Who writes code', value: 'Devin', tone: 'good' },
-            { label: 'Who runs GPUs', value: 'Modal', tone: 'good' },
-            { label: 'Local GPU needed', value: 'None ($0)', tone: 'good' },
+            { label: 'Who runs GPU', value: 'Modal', tone: 'good' },
+            { label: 'Your laptop GPU', value: 'Not needed', tone: 'good' },
           ],
-          logs: ['[you] "Build a Modal T4 endpoint that transcribes audio and scales to zero."'],
+          logs: ['> You: "Build a voice-note transcriber on Modal that sleeps at $0 when idle."'],
           codeSnippet: code,
         },
         {
-          title: 'Devin writes & smoke-tests with modal run',
-          say: 'Inside its sandbox VM, Devin writes transcribe.py and runs `modal run transcribe.py` to test against a real cloud T4 GPU.',
+          title: 'Devin writes & tests on a real Modal GPU',
+          say: 'Devin writes 10 lines of Python and tests it with a sample voice clip on Modal’s cloud GPU to make sure it works.',
           sourceUrl: 'https://modal.com/docs/guide/cli',
-          sourceLabel: 'Modal docs: CLI workflow',
-          states: { you: 'Hands-free', devin: 'Running modal run', github: 'Branch ready', modal: '1 T4 test run' },
+          sourceLabel: 'Modal docs: Testing',
+          states: { you: 'Hands-free', devin: 'Testing clip', github: 'Draft ready', modal: 'Ran 3s GPU test' },
           active: ['devin', 'modal'],
-          dashboardTitle: 'Combined Stack · Step 2 of 4',
+          dashboardTitle: 'Devin + Modal · Step 2',
           metrics: [
-            { label: 'Test GPU', value: 'NVIDIA T4 (3.1s)', tone: 'good' },
-            { label: 'Smoke test', value: 'Passed', tone: 'good' },
+            { label: 'Test result', value: 'Transcribed! ✓', tone: 'good' },
             { label: 'Test cost', value: '< $0.01', tone: 'good' },
+            { label: 'Code length', value: '10 lines' },
           ],
-          logs: [
-            '$ modal run transcribe.py --audio-url sample.mp3',
-            '[modal] container booted on T4 -> {"transcript": "Hello from Modal GPU!"}',
-          ],
+          logs: ['• Devin ran test on sample.mp3', '✓ Modal replied: "Remember to buy coffee beans!"'],
           codeSnippet: code,
         },
         {
-          title: prFirst ? 'Devin opens a PR for your approval' : 'Devin runs modal deploy directly',
-          say: prFirst
-            ? 'Devin pushes the branch to GitHub with cost notes and test output. You review the 18 lines of Python and approve.'
-            : 'Devin skips PR review and deploys immediately—faster for prototypes, but less human oversight for production.',
+          title: safe ? 'You approve the Pull Request on GitHub' : 'Devin publishes straight to Modal',
+          say: safe
+            ? 'Devin shows you the 10 lines of code and test result on GitHub. You glance at it and click Approve.'
+            : 'Devin skips GitHub review and publishes right away—faster, but you don’t get to check it first.',
           sourceUrl: 'https://docs.devin.ai/product-guides/pull-requests',
-          sourceLabel: 'Devin docs: Reviewing PRs',
+          sourceLabel: 'Devin docs: Reviews',
           states: {
-            you: prFirst ? 'Reviews & approves' : 'Notified after',
-            devin: 'Waiting',
-            github: prFirst ? 'PR #12 Approved' : 'Skipped',
-            modal: prFirst ? 'Ready to deploy' : 'Deploying…',
+            you: safe ? 'Approved ✓' : 'Notified after',
+            devin: 'Done',
+            github: safe ? 'Approved ✓' : 'Skipped',
+            modal: safe ? 'Publishing…' : 'Published',
           },
-          active: prFirst ? ['github', 'you'] : ['devin', 'modal'],
-          dashboardTitle: 'Combined Stack · Step 3 of 4',
+          active: safe ? ['github', 'you'] : ['devin', 'modal'],
+          dashboardTitle: 'Devin + Modal · Step 3',
           metrics: [
-            { label: 'Human gate', value: prFirst ? 'Approved PR' : 'Bypassed', tone: prFirst ? 'good' : 'warn' },
-            { label: 'Code size', value: '18 lines Python' },
-            { label: 'Secrets in Git', value: '0 (uses Modal token)', tone: 'good' },
+            { label: 'Human check', value: safe ? 'Yes ✓' : 'Skipped', tone: safe ? 'good' : 'warn' },
+            { label: 'Secrets safe?', value: 'Yes ✓', tone: 'good' },
+            { label: 'Ready', value: 'Almost live' },
           ],
-          logs: prFirst
-            ? ['[github] PR #12 opened with smoke-test logs', '[you] Approved & merged PR #12']
-            : ['[devin] running `modal deploy transcribe.py` directly'],
+          logs: safe
+            ? ['• GitHub PR opened with test proof', '✓ You clicked Approve']
+            : ['• Published directly to Modal without PR review'],
           codeSnippet: code,
         },
         {
-          title: 'Live autoscaling GPU endpoint on Modal',
-          say: 'Modal publishes a permanent HTTPS URL. Whenever a user uploads audio, a T4 GPU wakes up, transcribes it, and scales back to $0 when idle.',
+          title: 'Your voice-note link is live!',
+          say: 'Modal gives you a permanent HTTPS link. Send a voice note anytime—Modal wakes up, transcribes it, and goes back to $0.',
           sourceUrl: 'https://modal.com/docs/guide/managing-deployments',
-          sourceLabel: 'Modal docs: Managing deployments',
-          states: {
-            you: 'Has live URL',
-            devin: 'Session complete',
-            github: 'Merged on main',
-            modal: 'Live · Scales to 0',
-          },
+          sourceLabel: 'Modal docs: Live apps',
+          states: { you: 'Has live link ✓', devin: 'Finished', github: 'Saved', modal: 'Live · $0 idle' },
           active: ['modal', 'you'],
-          dashboardTitle: 'Modal Dashboard · whisper-transcriber',
+          dashboardTitle: 'Modal · voice-notes (Live)',
           metrics: [
-            { label: 'Endpoint', value: 'HTTPS Live', tone: 'good' },
-            { label: 'Idle cost', value: '$0.00/sec', tone: 'good' },
-            { label: 'Time to build', value: '~10 minutes', tone: 'good' },
+            { label: 'Status', value: 'Live HTTPS ✓', tone: 'good' },
+            { label: 'Idle cost', value: '$0.00', tone: 'good' },
+            { label: 'Total time', value: '~10 minutes', tone: 'good' },
           ],
-          logs: [
-            '[modal] ✓ Created web function transcribe => https://acme--whisper-transcriber.modal.run',
-            '[modal] 0 containers active while idle ($0.00/sec)',
-          ],
+          logs: ['✓ Live at https://you--voice-notes.modal.run', '• Sleeping at $0.00 until your next voice note'],
           codeSnippet: code,
         },
       ];
     },
     challenge: {
-      prompt: 'Challenge: Complete the Devin + Modal workflow with a safe human review gate before production deployment.',
-      hint: 'Keep Deploy approval set to PR review first and step all the way to the live endpoint.',
+      prompt: 'Try it: Run the full Devin + Modal handoff with a safe GitHub review step before going live.',
+      hint: 'Keep Approval step on "Review on GitHub first (safer)" and step to the end.',
       check: (v) => v.mode === 'pr-first',
-      successMessage: 'Verified! Using GitHub PRs between Devin and Modal gives you autonomous speed with human control.',
+      successMessage: 'Great! Letting Devin code, GitHub hold the approval gate, and Modal run GPUs is one of the cleanest AI stacks you can build.',
     },
   },
 };

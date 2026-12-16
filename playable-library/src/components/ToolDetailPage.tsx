@@ -13,6 +13,8 @@ import {
   Play,
   ArrowRight,
   Compass,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { TOOL_MAP, LAYERS, CONNECTIONS } from '../data/landscape';
 import { SIMULATIONS } from '../data/simulations';
@@ -81,8 +83,8 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
   const depthTabs: Array<{ id: DepthTab; label: string; sub: string }> = [
     { id: '30s', label: '30 seconds', sub: 'Playable model' },
-    { id: '5m', label: '5 minutes', sub: 'Tutorial & self-check' },
-    { id: 'stack', label: 'In your stack', sub: 'Cost, limits & tradeoffs' },
+    { id: '5m', label: '5 minutes', sub: 'Visual guide & quiz' },
+    { id: 'stack', label: 'In your stack', sub: 'How it fits & costs' },
     { id: 'build', label: 'Build it', sub: guide?.realBuild.duration ?? '~15 min' },
   ];
 
@@ -131,7 +133,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
               <span className="text-zinc-300">·</span>
               <span className="text-xs text-zinc-500">{tool.freeTierNote}</span>
             </div>
-            <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-zinc-950">
+            <h1 className="font-editorial text-3xl sm:text-5xl tracking-tight text-zinc-950">
               {tool.name}
             </h1>
           </div>
@@ -141,16 +143,16 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
         </p>
       </header>
 
-      {/* What it is / What it is NOT — crisp 30-second orientation */}
+      {/* What it is / What it is NOT */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-8">
         <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-tactile">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">
             What it is
           </div>
           <p className="text-sm text-zinc-700 leading-relaxed">{tool.whatItIs}</p>
         </div>
         <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-tactile">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
             What it is not
           </div>
           <p className="text-sm text-zinc-600 leading-relaxed">{tool.whatItIsNot}</p>
@@ -197,38 +199,38 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
               <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
                 <div className="text-xs sm:text-sm text-zinc-600">
-                  Want the 5-minute visual tutorial and quick self-check for {tool.name}?
+                  Next up: see how {tool.name} works in 3 visual steps + a quick self-check.
                 </div>
                 <button
                   type="button"
                   onClick={() => setDepth('5m')}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-950 text-white text-xs font-medium hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
                 >
-                  Go deeper (5 min)
+                  Go to 5 minutes
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
           )}
 
-          {/* Tab 2: 5 minutes — Guided Tutorial + Self-Check */}
+          {/* Tab 2: 5 minutes — Visual 3-Step Flow + Side-by-Side Comparison + Self-Check */}
           {depth === '5m' && (
-            <div className="space-y-8 animate-fade-in">
+            <div className="space-y-7 animate-fade-in">
               <section>
                 <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-400 mb-3">
                   <BookOpen className="w-3.5 h-3.5" />
-                  How {tool.name} actually works
+                  How {tool.name} works in 3 simple steps
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {guide.tutorialSteps.map((step, idx) => (
                     <div
                       key={step.title}
-                      className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-tactile flex flex-col justify-between"
+                      className="relative rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-tactile flex flex-col justify-between"
                     >
                       <div>
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-zinc-950 text-white font-mono-code text-xs font-medium mb-3">
-                          {idx + 1}
-                        </span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-700 font-mono-code text-[11px] font-medium mb-3">
+                          {step.visualTag}
+                        </div>
                         <h3 className="text-sm font-semibold text-zinc-950 mb-2">
                           {step.title}
                         </h3>
@@ -248,8 +250,43 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                           ))}
                         </div>
                       )}
+                      {idx < guide.tutorialSteps.length - 1 && (
+                        <div
+                          className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-white border border-zinc-200 items-center justify-center text-zinc-400"
+                          aria-hidden="true"
+                        >
+                          <ArrowRight className="w-3 h-3" />
+                        </div>
+                      )}
                     </div>
                   ))}
+                </div>
+              </section>
+
+              {/* Visual Side-by-Side Comparison Card */}
+              <section className="rounded-3xl border border-zinc-200/90 bg-white p-5 sm:p-6 shadow-museum">
+                <h3 className="text-sm font-semibold text-zinc-950 mb-4">
+                  {guide.visualComparison.title}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  <div className="rounded-2xl border border-rose-200/70 bg-rose-50/40 p-4">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-800 mb-1.5">
+                      <XCircle className="w-4 h-4 text-rose-500" />
+                      {guide.visualComparison.leftLabel}
+                    </div>
+                    <p className="text-sm text-rose-950/85 leading-relaxed">
+                      {guide.visualComparison.leftText}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 mb-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      {guide.visualComparison.rightLabel}
+                    </div>
+                    <p className="text-sm text-emerald-950/90 leading-relaxed">
+                      {guide.visualComparison.rightText}
+                    </p>
+                  </div>
                 </div>
               </section>
 
@@ -257,7 +294,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
               <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
                 <div className="text-xs sm:text-sm text-zinc-600">
-                  Ready for costs, failure modes, and when to choose something else?
+                  Next up: see how {tool.name} connects to other tools, what it costs, and common gotchas.
                 </div>
                 <button
                   type="button"
@@ -271,9 +308,37 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </div>
           )}
 
-          {/* Tab 3: In your stack */}
+          {/* Tab 3: In your stack — Visual Flow Diagram + Practical Cards */}
           {depth === 'stack' && (
-            <div className="space-y-4 animate-fade-in">
+            <div className="space-y-5 animate-fade-in">
+              {/* Visual Stack Flow Strip */}
+              <div className="rounded-3xl border border-zinc-200/90 bg-white p-5 sm:p-6 shadow-museum">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-3.5">
+                  Where {tool.name} sits in a real app
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  {guide.inYourStack.flowChain.map((node, i) => {
+                    const isSelf = node.toLowerCase().includes(tool.name.toLowerCase());
+                    return (
+                      <React.Fragment key={node}>
+                        <span
+                          className={`px-3.5 py-2 rounded-xl text-xs font-medium border ${
+                            isSelf
+                              ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs'
+                              : 'bg-zinc-50 text-zinc-800 border-zinc-200/80'
+                          }`}
+                        >
+                          {node}
+                        </span>
+                        {i < guide.inYourStack.flowChain.length - 1 && (
+                          <ArrowRight className="w-4 h-4 text-zinc-300 shrink-0" />
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-tactile">
                   <div className="flex items-center gap-2 text-xs font-semibold text-zinc-950 mb-2">
@@ -299,7 +364,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
               <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-amber-950 mb-2.5">
                   <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  Where it breaks (common newcomer traps)
+                  Common beginner traps to avoid
                 </div>
                 <ul className="space-y-2 text-sm text-amber-950/85 list-disc pl-5">
                   {guide.inYourStack.whereItBreaks.map((item, i) => (
@@ -313,7 +378,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-tactile">
                   <div className="text-xs font-semibold text-zinc-950 mb-2">
-                    Day-to-day workflow
+                    Everyday workflow
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
                     {guide.inYourStack.dayToDay}
@@ -322,12 +387,26 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
                 <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-tactile">
                   <div className="text-xs font-semibold text-zinc-950 mb-2">
-                    When to choose something else
+                    When to pick another tool
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
                     {guide.inYourStack.chooseElsewhere}
                   </p>
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
+                <div className="text-xs sm:text-sm text-zinc-600">
+                  Ready to try {tool.name} for real on your own account?
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDepth('build')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-950 text-white text-xs font-medium hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                >
+                  Build it ({guide.realBuild.duration})
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           )}
@@ -346,13 +425,17 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                   </span>
                 </div>
 
-                <h2 className="font-editorial text-3xl text-zinc-950 mb-4">
+                <h2 className="font-editorial text-2xl sm:text-3xl text-zinc-950 mb-2">
                   {guide.realBuild.title}
                 </h2>
+                <p className="text-sm text-zinc-600 mb-5">
+                  <strong className="font-semibold text-zinc-900">What you will end up with: </strong>
+                  {guide.realBuild.whatYouBuild}
+                </p>
 
                 <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 mb-6">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">
-                    Prerequisites before you start
+                    What you need before starting
                   </div>
                   <ul className="space-y-1.5 text-sm text-zinc-700 list-disc pl-5">
                     {guide.realBuild.prerequisites.map((p, i) => (
@@ -419,7 +502,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                 </div>
 
                 <div className="mt-6 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-4 text-sm text-emerald-950">
-                  <strong className="font-semibold">How to verify it worked: </strong>
+                  <strong className="font-semibold">How to check it worked: </strong>
                   {guide.realBuild.verifyCheck}
                 </div>
               </div>
@@ -427,7 +510,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
           )}
         </>
       ) : (
-        /* Rich Quick Guide for Non-Playable Landscape Tools */
+        /* Quick Guide for non-playable map tools */
         <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 sm:p-8 shadow-museum space-y-6">
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
             <Compass className="w-4 h-4" />
@@ -460,7 +543,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
         </div>
       )}
 
-      {/* Connected Tools Strip — "Stacks well with" */}
+      {/* Connected Tools Strip */}
       {connectedTools.length > 0 && (
         <section className="mt-12 pt-8 border-t border-zinc-200/80">
           <h2 className="text-sm font-semibold text-zinc-950 mb-1">
