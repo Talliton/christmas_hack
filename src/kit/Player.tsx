@@ -61,7 +61,12 @@ export default function Player({ tool, title, simplification, actors, controls =
         ))}
       </ol>
       <p className={s.say} data-testid="step-say" aria-live="polite">{step.say}</p>
-      {step.console && <pre className={s.console}>{step.console}</pre>}
+      {step.console && (
+        <div className={s.terminal} role="group" aria-label="Simulated console output">
+          <span aria-hidden="true">Console</span>
+          <pre className={s.console}>{step.console}</pre>
+        </div>
+      )}
       <div className={s.row} onKeyDown={onKey}>
         <button type="button" className="quiet" data-testid="step-prev" aria-disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
         <button type="button" data-testid="step-next" aria-disabled={i === list.length - 1} onClick={() => go(i + 1)}>Next</button>

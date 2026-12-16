@@ -30,6 +30,9 @@ const { name, summary, useWhen, avoidWhen, stack, lastChecked } = Astro.props;
 <slot name="quiz" />
 <p class="checked">Last checked against the official docs: {lastChecked}</p>
 <style>
-  .summary { font-size: 22px; line-height: 1.45; }
-  .checked { color: var(--muted); margin-top: 56px; }
+  .summary { max-width: 50ch; margin: 0 0 28px; color: var(--muted); font-size: clamp(19px, 4vw, 23px); line-height: 1.5; }
+  section + section { margin-top: 20px; }
+  h3 { margin: 0 0 6px; font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+  section ul { margin-block: 0; }
+  .checked { border-top: 1px solid var(--line); color: var(--muted); margin-top: 56px; padding-top: 16px; font-size: 14px; }
 </style>

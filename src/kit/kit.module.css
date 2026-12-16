@@ -1,18 +1,34 @@
-.player { --c: var(--modal); --p: var(--modal-soft); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 28px 0; }
-.player[data-tool='devin'] { --c: var(--devin); --p: var(--devin-soft); }
-.player[data-tool='both'] { --c: var(--ink); --p: var(--soft); }
-.player > * { margin: 0; padding: 14px 20px; }
-.head { display: flex; justify-content: space-between; gap: 12px; background: var(--p); }
-.head span { flex: none; }
-.control, .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.actors { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; list-style: none; }
-.actors li { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 2px; min-height: 92px; align-content: center; transition: background .25s; }
-.actors li[data-active] { background: var(--p); border-color: var(--ink); box-shadow: inset 0 -5px var(--c); }
-.actors span, .note { color: var(--muted); font-size: 15px; }
-.say { font-size: 21px; line-height: 1.4; min-height: 86px; }
-.console { border-radius: 0; background: #161616; color: #f2f2f2; white-space: pre-wrap; overflow-wrap: anywhere; }
-.option { background: none; color: var(--ink); border-color: var(--line); text-align: left; border-radius: 10px; }
-.option[aria-pressed='true'] { border-color: var(--ink); background: var(--soft); font-weight: 600; }
-.row button[aria-disabled='true'] { opacity: .4; }
-.question { display: grid; gap: 10px; justify-items: start; margin: 20px 0; }
-.question p { margin: 0; min-height: 28px; }
+.player {
+  --panel-gutter: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: clamp(28px, 5vw, 48px) 0;
+  padding: var(--panel-gutter);
+  display: grid;
+  gap: 20px;
+}
+.player > * { margin: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.head strong { font-size: 18px; line-height: 1.35; letter-spacing: -.025em; }
+.head span { border: 1px solid var(--line); border-radius: var(--pill); padding: 3px 10px; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; }
+.control, .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; color: var(--muted); font-size: 14px; }
+.control span { color: var(--ink); font-weight: 600; }
+.actors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr)); gap: 10px; list-style: none; padding: 0; }
+.actors li { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 3px; min-height: 88px; align-content: center; background: var(--soft); overflow-wrap: anywhere; transition: background-color .18s, border-color .18s, box-shadow .18s; }
+.actors li[data-active] { background: var(--bg); border-color: var(--control-line); box-shadow: 0 0 0 1px var(--control-line), var(--shadow-raised); }
+.actors strong { font-size: 15px; line-height: 1.3; letter-spacing: -.01em; }
+.actors span, .note { color: var(--muted); font-size: 14px; }
+.say { font-size: clamp(19px, 3vw, 23px); font-weight: 500; line-height: 1.4; letter-spacing: -.02em; }
+.terminal { background: var(--console-bg); color: var(--console-ink); padding: 14px 16px; border-radius: 12px; }
+.terminal span { color: var(--console-muted); font: 600 12px/1.4 var(--font-mono); }
+.console { margin: 6px 0 0; padding: 0; background: none; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.option { background: var(--bg); color: var(--ink); border-color: var(--control-line); text-align: left; overflow-wrap: anywhere; }
+.option:hover:not([aria-disabled='true']) { background: var(--soft); filter: none; }
+.option[aria-pressed='true'] { border-color: var(--ink); background: var(--soft); box-shadow: inset 0 0 0 1px var(--ink); }
+.row button[aria-disabled='true'] { color: var(--muted); background: var(--soft); border-color: var(--line); cursor: default; }
+.row a { color: var(--ink); }
+.note summary { cursor: pointer; color: var(--ink); }
+.note ol { padding-inline-start: 22px; }
+.question { display: grid; gap: 12px; justify-items: start; margin: 20px 0; padding: var(--panel-gutter, 20px); border: 1px solid var(--line); border-radius: var(--radius); }
+.question p { margin: 0; min-height: 28px; color: var(--muted); }
+.question p b { color: var(--ink); }
