@@ -20,6 +20,7 @@ import { TOOL_MAP, LAYERS, CONNECTIONS } from '../data/landscape';
 import { SIMULATIONS } from '../data/simulations';
 import { TOOL_GUIDES } from '../data/toolGuides';
 import { TOOL_DEMOS } from '../data/demos';
+import { TOOL_EXAMPLES } from '../data/toolExamples';
 import { ToolIcon } from './ToolIcon';
 import { ShortDemoPlayer } from './ShortDemoPlayer';
 import { PlayableModel } from './PlayableModel';
@@ -52,6 +53,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
   const sim = SIMULATIONS[toolId];
   const guide = TOOL_GUIDES[toolId];
   const demo = TOOL_DEMOS[toolId];
+  const example = TOOL_EXAMPLES[toolId];
 
   const connectedTools = useMemo(() => {
     if (!tool) return [];
@@ -583,35 +585,86 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
           )}
         </>
       ) : (
-        /* Quick Guide for non-playable map tools */
-        <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 sm:p-8 shadow-museum space-y-6">
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
-            <Compass className="w-4 h-4" />
-            Quick Stack Guide · Interactive playable model coming soon
-          </div>
+        /* Quick Guide for non-playable map tools — with concrete everyday example */
+        <div className="space-y-5">
+          {example && (
+            <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 sm:p-7 shadow-museum">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                Real-world example in 30 seconds
+              </div>
+              <h2 className="font-editorial text-xl sm:text-2xl text-zinc-950 mb-5">
+                <LinkedText text={example.scenario} onOpenGlossary={onOpenGlossary} />
+              </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4">
-              <div className="text-xs font-semibold text-zinc-950 mb-1.5">
-                Best used when
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2.5 mb-5">
+                <div className="rounded-2xl bg-zinc-50 border border-zinc-200/80 px-4 py-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-0.5">
+                    You give it
+                  </div>
+                  <div className="text-xs sm:text-sm font-medium text-zinc-900">
+                    <LinkedText text={example.youGive} onOpenGlossary={onOpenGlossary} />
+                  </div>
+                </div>
+
+                <ArrowRight className="hidden sm:block w-4 h-4 text-zinc-300 shrink-0" />
+
+                <div className="rounded-2xl bg-zinc-950 text-white px-4 py-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-0.5">
+                    {tool.name} does
+                  </div>
+                  <div className="text-xs sm:text-sm font-medium text-white">
+                    <LinkedText text={example.toolDoes} onOpenGlossary={onOpenGlossary} dark />
+                  </div>
+                </div>
+
+                <ArrowRight className="hidden sm:block w-4 h-4 text-zinc-300 shrink-0" />
+
+                <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 px-4 py-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 mb-0.5">
+                    You get back
+                  </div>
+                  <div className="text-xs sm:text-sm font-medium text-emerald-950">
+                    <LinkedText text={example.youGet} onOpenGlossary={onOpenGlossary} />
+                  </div>
+                </div>
               </div>
-              <p className="text-sm text-zinc-600 leading-relaxed">
-                <LinkedText text={tool.bestWhen} onOpenGlossary={onOpenGlossary} />
-              </p>
+
+              <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 px-4 py-3 text-xs sm:text-sm text-zinc-700">
+                <strong className="font-semibold text-zinc-950">Beginner tip: </strong>
+                <LinkedText text={example.tip} onOpenGlossary={onOpenGlossary} />
+              </div>
             </div>
-            <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4">
-              <div className="text-xs font-semibold text-zinc-950 mb-1.5">
-                Common alternatives in this layer
+          )}
+
+          <div className="rounded-3xl border border-zinc-200/90 bg-white p-6 sm:p-7 shadow-tactile space-y-5">
+            <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
+              <Compass className="w-4 h-4" />
+              Quick Stack Guide
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4">
+                <div className="text-xs font-semibold text-zinc-950 mb-1.5">
+                  Best used when
+                </div>
+                <p className="text-sm text-zinc-600 leading-relaxed">
+                  <LinkedText text={tool.bestWhen} onOpenGlossary={onOpenGlossary} />
+                </p>
               </div>
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {tool.alternatives.map((alt) => (
-                  <span
-                    key={alt}
-                    className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-xs text-zinc-700"
-                  >
-                    {alt}
-                  </span>
-                ))}
+              <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4">
+                <div className="text-xs font-semibold text-zinc-950 mb-1.5">
+                  Common alternatives in this layer
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {tool.alternatives.map((alt) => (
+                    <span
+                      key={alt}
+                      className="px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-xs text-zinc-700"
+                    >
+                      {alt}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

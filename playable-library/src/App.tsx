@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Map, Layers, BookOpen, Play } from 'lucide-react';
+import { Map, Layers, BookOpen, Play, Sparkles } from 'lucide-react';
 import { LandscapeMap } from './components/LandscapeMap';
 import { ToolDetailPage } from './components/ToolDetailPage';
+import { CoolStacksPage } from './components/CoolStacksPage';
 import { SetupsPage } from './components/SetupsPage';
 import { VocabularyPage } from './components/VocabularyPage';
 
 type Route =
   | { view: 'landscape' }
   | { view: 'tool'; toolId: string }
+  | { view: 'stacks' }
   | { view: 'setups'; setupId?: string | null }
   | { view: 'vocabulary'; termId?: string | null };
 
@@ -83,7 +85,7 @@ export default function App() {
               type="button"
               onClick={() => navigate({ view: 'landscape' })}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'landscape' || route.view === 'tool'
+                !glossaryJump && (route.view === 'landscape' || route.view === 'tool')
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -93,9 +95,21 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigate({ view: 'stacks' })}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                !glossaryJump && route.view === 'stacks'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Cool Stacks
+            </button>
+            <button
+              type="button"
               onClick={() => navigate({ view: 'setups' })}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'setups'
+                !glossaryJump && route.view === 'setups'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -107,7 +121,7 @@ export default function App() {
               type="button"
               onClick={() => navigate({ view: 'vocabulary' })}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'vocabulary'
+                glossaryJump || route.view === 'vocabulary'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -158,6 +172,13 @@ export default function App() {
               onBack={() => navigate({ view: 'landscape' })}
               onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
               onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
+
+          {route.view === 'stacks' && (
+            <CoolStacksPage
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
               onOpenGlossary={openGlossaryTerm}
             />
           )}
