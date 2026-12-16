@@ -1,5 +1,113 @@
 ---
-// Owned by P1. Replace this placeholder.
+import Question from '../kit/Question';
+import ToolPage from '../kit/ToolPage.astro';
+import Model from './Model';
+import { sources } from './sources';
+
+const stack = {
+  'Ways in': [
+    { text: 'Use the Python SDK to call a deployed function with Function.from_name(...).remote(...).', source: sources.trigger },
+    { text: 'Use the modal CLI to run and deploy code.', source: sources.apps },
+    { text: 'Use @modal.fastapi_endpoint() when your caller needs an HTTP URL rather than the Python SDK.', source: sources.web },
+  ],
+  'Signing in': [
+    { text: 'Run modal setup to sign in through your browser and configure a local token. Verify it with modal token info.', source: sources.gettingStarted },
+    { text: 'For automation, store a service user’s MODAL_TOKEN_ID and MODAL_TOKEN_SECRET in your CI secret store, not in code.', source: sources.serviceUsers },
+    { text: 'Web functions are public by default. Set requires_proxy_auth=True to require a separate proxy token from HTTP callers.', source: sources.proxyAuth },
+  ],
+  Setup: [
+    { text: 'Create a Modal account. In a Python environment, run pip install modal to install the SDK and CLI.', source: sources.gettingStarted },
+    { text: 'Declare a modal.App and mark your remote code with @app.function(). Use @app.local_entrypoint() for code that calls it from your machine.', source: sources.apps },
+    { text: 'Try modal run app.py for a one-off run. Use modal deploy app.py when callers need the app to stay available.', source: sources.apps },
+  ],
+  Configuration: [
+    { text: 'Set image= on @app.function() to define what comes installed. For example, add Python packages with Image.pip_install().', source: sources.images },
+    { text: 'Set cpu= and memory= for resource requests.', source: sources.resources },
+    { text: 'Use gpu= if your workload needs a GPU.', source: sources.gpu },
+    { text: 'Use min_containers to keep a warm floor, scaledown_window to influence idle time, and max_containers to cap the pool.', source: sources.scale },
+    { text: 'Pass a named Modal Secret with secrets=[modal.Secret.from_name("my-secret")]. Read its keys as environment variables inside the function.', source: sources.secrets },
+  ],
+  Costs: [
+    { text: 'Compute charges depend on resources used or requested. Paid plans may also have subscription fees.', source: sources.billing },
+    { text: 'Keeping containers warm reduces startup delays but can cost money while they wait, especially if they reserve a GPU.', source: sources.coldStart },
+    { text: 'Outbound network traffic can incur separate charges. Check Usage & Billing before leaving a deployment running.', source: sources.egress },
+  ],
+  Limits: [
+    { text: 'Function execution times out after 300 seconds by default. Set timeout= on @app.function() if your work needs longer.', source: sources.timeouts },
+    { text: 'Workspace concurrency limits depend on your plan. A single Function also has a platform ceiling of 4,000 concurrent containers.', source: sources.scale },
+  ],
+  'Common errors': [
+    { text: 'HTTP 429 means the request rate limit was hit. Reduce the rate before sending more requests.', source: sources.web },
+    { text: 'A container can be killed if it exceeds its hard memory limit. Check the logs, then reduce memory use or raise the limit.', source: sources.resources },
+  ],
+};
 ---
-<h1>Modal</h1>
-<p>P1 is building this page.</p>
+<ToolPage
+  name="Modal"
+  summary="Modal runs your code in cloud containers that can scale up with demand and shut down when the work is done."
+  useWhen={[
+    'Run a burst of independent batch jobs without keeping a fleet running between jobs.',
+    'Serve a model that needs a GPU your laptop does not have.',
+  ]}
+  avoidWhen={[
+    'For low-latency calls that cannot tolerate a cold start, test warm capacity or use an always-on service instead.',
+    'If your data must survive individual containers, use persistent storage rather than treating the function as a database.',
+  ]}
+  stack={stack}
+  lastChecked="2026-12-16"
+>
+  <Model slot="model" client:load />
+  <div slot="how">
+    <p>
+      On the <a href="/">map</a>, Modal is a place where code runs.
+      An <a href={sources.apps}>App</a> groups related Functions.
+      Each <a href={sources.scale}>Function</a> has its own pool of <a href="/concepts/#container">containers</a>.
+      An <a href={sources.images}>image</a> defines the starting files and software for each container.
+    </p>
+    <p>
+      A call uses ready capacity if it exists. Otherwise, the call can wait while a container starts:
+      a <a href={sources.coldStart}>cold start</a>.
+      The container can handle another call before it shuts down.
+      Try both settings above and compare the first call and final container count.
+      The warm case assumes a container is already ready and free.
+    </p>
+    <p>
+      Treat container memory and <a href={sources.resources}>scratch files</a> as temporary.
+      Put files that must survive on a <a href={sources.volumes}>Volume</a>.
+      Commit writes with <code>volume.commit()</code>; reload in another running container with <code>volume.reload()</code> to see those changes.
+    </p>
+    <p>
+      Consider Modal for <a href={sources.functions}>batch work</a> or <a href={sources.gpu}>GPU workloads</a>.
+      For latency-sensitive services, weigh the cost of <a href={sources.coldStart}>keeping capacity warm</a>.
+    </p>
+    <h3>Integrations</h3>
+    <ul>
+      <li><a href={sources.devin}>Devin Outposts</a> can run on Modal compute. See <a href="/setups/devin-on-modal/">how the tools fit together</a>.</li>
+      <li><a href={sources.datadog}>Datadog</a> can receive Modal logs and metrics for teams that already use it.</li>
+    </ul>
+    <h3>Operate and inspect</h3>
+    <p>
+      Find your App in the <a href={sources.observability}>dashboard</a> and check its Functions.
+      If a call is slow, start by comparing its status and execution time in the <a href={sources.observability}>call history</a>.
+      Use the tools below to see what happened inside the container.
+    </p>
+    <ul>
+      <li><strong>Logs:</strong> <code>modal app logs my-app</code> shows <a href={sources.logs}>App logs</a>. Look for your own messages and exceptions.</li>
+      <li><strong>Function calls:</strong> <code>modal function calls my-app/my-function --tail 10</code> lists recent <a href={sources.observability}>inputs, timings and container IDs</a>.</li>
+      <li><strong>Running containers:</strong> <code>modal container list</code> lists containers. Use <code>modal container exec</code> to <a href={sources.containers}>run a command in one</a>.</li>
+      <li><strong>Debug shell:</strong> <code>modal shell app.py::my_function</code> <a href={sources.shell}>opens a shell with the function’s configuration</a>, not inside the original call’s container.</li>
+      <li><strong>Sandbox:</strong> A <a href={sources.sandboxes}>Sandbox</a> runs code you supply at runtime. Use <a href={sources.sandboxCommands}><code>Sandbox.exec()</code></a> to start a process and read its output.</li>
+    </ul>
+  </div>
+  <Question
+    slot="exercise"
+    client:load
+    question="The first call is slow. Which setting fixes it?"
+    answers={[
+      { label: 'Set min_containers=1', correct: true, why: 'It keeps one container warm so a call can skip startup when that container is free.' },
+      { label: 'Raise max_containers', why: 'This raises the ceiling but does not keep a container ready between calls.' },
+      { label: 'Raise scaledown_window', why: 'This can help between nearby calls, but it cannot ready a container before the first call.' },
+    ]}
+    source={sources.coldStart}
+  />
+</ToolPage>

@@ -1,0 +1,139 @@
+tool: modal
+last_checked: '2026-12-16'
+claims:
+  - id: modal.app.lifecycle
+    section: howItWorks
+    claim: An App groups Functions. A deployed App stays available, unlike a one-off run.
+    source: https://modal.com/docs/guide/apps
+  - id: modal.function.pool
+    section: howItWorks
+    claim: Each Function has its own autoscaling container pool. It can scale to zero by default when no work remains.
+    source: https://modal.com/docs/guide/scale
+  - id: modal.image.files
+    section: howItWorks
+    claim: An image defines the container’s starting filesystem. Image.pip_install() adds Python packages.
+    source: https://modal.com/docs/guide/images
+  - id: modal.cold-start
+    section: howItWorks
+    claim: Ready containers can be reused. When none is available, a call can wait for a new container to start.
+    source: https://modal.com/docs/guide/cold-start
+  - id: modal.disk.temporary
+    section: howItWorks
+    claim: The container’s scratch disk is ephemeral.
+    source: https://modal.com/docs/guide/resources
+  - id: modal.volume.persistence
+    section: howItWorks
+    claim: Volumes hold persistent files. Commit writes and reload an existing container’s mount to read changes made elsewhere.
+    source: https://modal.com/docs/guide/volumes
+  - id: modal.batch
+    section: choosing
+    claim: Functions can run batch work in parallel.
+    source: https://modal.com/docs/guide/functions
+  - id: modal.gpu.request
+    section: configuration
+    claim: Set gpu= on a Function to request a GPU.
+    source: https://modal.com/docs/guide/gpu
+  - id: modal.call.deployed
+    section: waysIn
+    claim: Use Function.from_name() to look up a deployed Function, then use remote() to call it.
+    source: https://modal.com/docs/guide/trigger-deployed-functions
+  - id: modal.http.endpoint
+    section: waysIn
+    claim: The fastapi_endpoint decorator gives a Function an HTTP interface for non-Python callers.
+    source: https://modal.com/docs/guide/webhooks
+  - id: modal.auth.local
+    section: auth
+    claim: The modal setup command authenticates through a browser and configures a token. The modal token info command verifies it.
+    source: https://modal.com/docs/guide/getting-started
+  - id: modal.auth.automation
+    section: auth
+    claim: Automation can use a service user token via MODAL_TOKEN_ID and MODAL_TOKEN_SECRET. Keep both in secure storage.
+    source: https://modal.com/docs/guide/service-users
+  - id: modal.auth.web
+    section: auth
+    claim: Web Functions are public by default. The requires_proxy_auth option limits access to callers with a proxy token.
+    source: https://modal.com/docs/guide/webhook-proxy-auth
+  - id: modal.setup.install
+    section: setup
+    claim: Modal requires an account. The pip install modal command installs the Python SDK and CLI.
+    source: https://modal.com/docs/guide/getting-started
+  - id: modal.setup.run
+    section: setup
+    claim: Mark remote code with @app.function() and the local driver with @app.local_entrypoint(). Use modal run for a one-off run.
+    source: https://modal.com/docs/guide/apps
+  - id: modal.setup.square
+    section: setup
+    claim: A local entrypoint can call a remote function using square.remote(x) and print the result.
+    source: https://modal.com/docs/guide/getting-started
+  - id: modal.resources.compute
+    section: configuration
+    claim: Use cpu= and memory= to request container resources.
+    source: https://modal.com/docs/guide/resources
+  - id: modal.autoscale.settings
+    section: configuration
+    claim: min_containers sets a warm floor. max_containers caps the pool. scaledown_window affects how long idle containers can remain available.
+    source: https://modal.com/docs/guide/scale
+  - id: modal.autoscale.tradeoff
+    section: configuration
+    claim: A ready warm container can avoid startup delay. A warm pool may cost money even when it has no calls to run.
+    source: https://modal.com/docs/guide/cold-start
+  - id: modal.secrets.env
+    section: configuration
+    claim: Attach a named Secret to a Function with secrets=. Its keys become environment variables in the container.
+    source: https://modal.com/docs/guide/secrets
+  - id: modal.integration.devin
+    section: integrations
+    claim: Devin Outposts sessions can run on Modal compute.
+    source: https://modal.com/docs/devin
+  - id: modal.integration.datadog
+    section: integrations
+    claim: The Datadog integration can forward Modal logs and metrics.
+    source: https://modal.com/docs/guide/datadog-integration
+  - id: modal.billing.compute
+    section: pricing
+    claim: Compute billing depends on resources used or requested. Non-Starter plans can also have subscription fees.
+    source: https://modal.com/docs/guide/billing
+  - id: modal.billing.egress
+    section: pricing
+    claim: Outbound network traffic can incur separate charges.
+    source: https://modal.com/docs/guide/network-egress-billing
+  - id: modal.limits.timeout
+    section: limits
+    claim: A Function defaults to a 300-second execution timeout. Set timeout= to override it.
+    source: https://modal.com/docs/guide/timeouts
+  - id: modal.limits.containers
+    section: limits
+    claim: Workspace concurrency quotas depend on plan. A single Function cannot run more than 4,000 containers concurrently.
+    source: https://modal.com/docs/guide/scale
+  - id: modal.errors.rate-limit
+    section: errors
+    claim: Requests that exceed the rate limit can get HTTP 429.
+    source: https://modal.com/docs/guide/webhooks
+  - id: modal.errors.memory
+    section: errors
+    claim: A container can be killed when it exceeds a hard memory limit.
+    source: https://modal.com/docs/guide/resources
+  - id: modal.inspect.calls
+    section: operation
+    claim: The modal function calls command lists Function inputs with statuses, durations and container IDs.
+    source: https://modal.com/docs/guide/programmatic-observability
+  - id: modal.inspect.logs
+    section: operation
+    claim: The modal app logs command fetches or streams App output.
+    source: https://modal.com/docs/cli/latest/app#modal-app-logs
+  - id: modal.inspect.containers
+    section: operation
+    claim: Use modal container list to discover running containers and modal container exec to run a command in one.
+    source: https://modal.com/docs/cli/latest/container
+  - id: modal.inspect.shell
+    section: operation
+    claim: The modal shell command can open an interactive shell with a Function’s image and mounts.
+    source: https://modal.com/docs/cli/latest/shell
+  - id: modal.inspect.sandbox
+    section: operation
+    claim: A Sandbox can run commands supplied at runtime.
+    source: https://modal.com/docs/guide/sandboxes
+  - id: modal.inspect.sandbox-output
+    section: operation
+    claim: Sandbox.exec() starts a process with readable output.
+    source: https://modal.com/docs/guide/sandbox-spawn
