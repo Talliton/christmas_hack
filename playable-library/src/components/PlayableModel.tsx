@@ -14,13 +14,19 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { ToolSimulation } from '../data/simulations';
+import { LinkedText } from './LinkedText';
 
 interface PlayableModelProps {
   simulation: ToolSimulation;
   compact?: boolean;
+  onOpenGlossary?: (termId: string) => void;
 }
 
-export const PlayableModel: React.FC<PlayableModelProps> = ({ simulation, compact = false }) => {
+export const PlayableModel: React.FC<PlayableModelProps> = ({
+  simulation,
+  compact = false,
+  onOpenGlossary,
+}) => {
   const initialValues = useMemo(() => {
     const map: Record<string, string> = {};
     for (const c of simulation.controls) {
@@ -112,7 +118,9 @@ export const PlayableModel: React.FC<PlayableModelProps> = ({ simulation, compac
             {simulation.title}
           </h3>
           {!compact && (
-            <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">{simulation.subtitle}</p>
+            <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+              <LinkedText text={simulation.subtitle} onOpenGlossary={onOpenGlossary} />
+            </p>
           )}
         </div>
 
@@ -361,7 +369,9 @@ export const PlayableModel: React.FC<PlayableModelProps> = ({ simulation, compac
 
         {/* Plain-English Narration Box */}
         <div className="mt-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-sm text-zinc-800 leading-relaxed">{currentStep.say}</p>
+          <p className="text-sm text-zinc-800 leading-relaxed">
+            <LinkedText text={currentStep.say} onOpenGlossary={onOpenGlossary} />
+          </p>
           <a
             href={currentStep.sourceUrl}
             target="_blank"
@@ -414,7 +424,10 @@ export const PlayableModel: React.FC<PlayableModelProps> = ({ simulation, compac
             <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <span>
               <strong className="font-medium text-zinc-700">What this simplifies:</strong>{' '}
-              {simulation.simplification}
+              <LinkedText
+                text={simulation.simplification}
+                onOpenGlossary={onOpenGlossary}
+              />
             </span>
           </div>
         </div>

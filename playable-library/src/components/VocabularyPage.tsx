@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Search, BookOpen } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, BookOpen, ArrowLeft } from 'lucide-react';
 import { GLOSSARY_LIST, GLOSSARY, type GlossaryCategory } from '../data/glossary';
 
 const CATEGORIES: Array<'All' | GlossaryCategory> = [
@@ -13,12 +13,29 @@ const CATEGORIES: Array<'All' | GlossaryCategory> = [
 
 interface VocabularyPageProps {
   highlightId?: string | null;
+  onBack?: () => void;
 }
 
-export const VocabularyPage: React.FC<VocabularyPageProps> = ({ highlightId }) => {
+export const VocabularyPage: React.FC<VocabularyPageProps> = ({
+  highlightId,
+  onBack,
+}) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | GlossaryCategory>('All');
   const [selectedId, setSelectedId] = useState<string | null>(highlightId ?? null);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    setCategory('All');
+    setQuery('');
+    setSelectedId(highlightId);
+    const t = setTimeout(() => {
+      document
+        .getElementById(`term-${highlightId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [highlightId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -35,6 +52,16 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({ highlightId }) =
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-12 animate-fade-in">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors cursor-pointer mb-6"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to previous page
+        </button>
+      )}
       <div className="max-w-2xl mb-10">
         <div className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-zinc-500 mb-3">
           <BookOpen className="w-3.5 h-3.5" />

@@ -5,15 +5,18 @@ import { TOOL_MAP } from '../data/landscape';
 import { SIMULATIONS } from '../data/simulations';
 import { ToolIcon } from './ToolIcon';
 import { PlayableModel } from './PlayableModel';
+import { LinkedText } from './LinkedText';
 
 interface SetupsPageProps {
   initialSetupId?: string | null;
   onSelectTool: (toolId: string) => void;
+  onOpenGlossary?: (termId: string) => void;
 }
 
 export const SetupsPage: React.FC<SetupsPageProps> = ({
   initialSetupId,
   onSelectTool,
+  onOpenGlossary,
 }) => {
   const [selectedId, setSelectedId] = useState<string>(
     initialSetupId && STACKED_SETUPS.some((s) => s.id === initialSetupId)
@@ -104,7 +107,7 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
           </div>
           <h2 className="font-editorial text-3xl text-zinc-950 mb-2">{setup.title}</h2>
           <p className="text-sm sm:text-base text-zinc-600 leading-relaxed mb-6">
-            {setup.goal}
+            <LinkedText text={setup.goal} onOpenGlossary={onOpenGlossary} />
           </p>
 
           {/* Division of Labor */}
@@ -130,7 +133,9 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <p className="text-xs text-zinc-600 leading-relaxed">{part.role}</p>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    <LinkedText text={part.role} onOpenGlossary={onOpenGlossary} />
+                  </p>
                 </button>
               );
             })}
@@ -139,7 +144,10 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
 
         {/* Combined Playable Simulation if available */}
         {setup.hasCombinedSim && setup.simKey && SIMULATIONS[setup.simKey] && (
-          <PlayableModel simulation={SIMULATIONS[setup.simKey]} />
+          <PlayableModel
+            simulation={SIMULATIONS[setup.simKey]}
+            onOpenGlossary={onOpenGlossary}
+          />
         )}
 
         {/* Steps in Order */}
@@ -168,7 +176,7 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      {step.detail}
+                      <LinkedText text={step.detail} onOpenGlossary={onOpenGlossary} />
                     </p>
                   </div>
                 </div>

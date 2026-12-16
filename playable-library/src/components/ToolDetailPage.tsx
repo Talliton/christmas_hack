@@ -25,8 +25,9 @@ import { ShortDemoPlayer } from './ShortDemoPlayer';
 import { PlayableModel } from './PlayableModel';
 import { SelfCheck } from './SelfCheck';
 import { Term } from './Term';
+import { LinkedText } from './LinkedText';
 
-type DepthTab = '30s' | '5m' | 'stack' | 'build';
+type DepthTab = '30s' | '5m' | 'test' | 'stack' | 'build';
 
 interface ToolDetailPageProps {
   toolId: string;
@@ -44,7 +45,6 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
   onOpenGlossary,
 }) => {
   const [depth, setDepth] = useState<DepthTab>('30s');
-  const [showSandbox, setShowSandbox] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const tool = TOOL_MAP[toolId];
@@ -86,8 +86,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
   };
 
   const depthTabs: Array<{ id: DepthTab; label: string; sub: string }> = [
-    { id: '30s', label: '30 seconds', sub: 'What it does & clip' },
-    { id: '5m', label: '5 minutes', sub: 'Visual guide & quiz' },
+    { id: '30s', label: '30 seconds', sub: 'Overview & clip' },
+    { id: '5m', label: '5 minutes', sub: 'Guide & simulation' },
+    { id: 'test', label: 'Test', sub: 'Quick self-check' },
     { id: 'stack', label: 'In your stack', sub: 'How it fits & costs' },
     { id: 'build', label: 'Build it', sub: guide?.realBuild.duration ?? '~15 min' },
   ];
@@ -143,7 +144,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
           </div>
         </div>
         <p className="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-3xl">
-          {tool.oneLiner}
+          <LinkedText text={tool.oneLiner} onOpenGlossary={onOpenGlossary} />
         </p>
       </header>
 
@@ -153,13 +154,17 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">
             What it is
           </div>
-          <p className="text-sm text-zinc-700 leading-relaxed">{tool.whatItIs}</p>
+          <p className="text-sm text-zinc-700 leading-relaxed">
+            <LinkedText text={tool.whatItIs} onOpenGlossary={onOpenGlossary} />
+          </p>
         </div>
         <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-tactile">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
             What it is not
           </div>
-          <p className="text-sm text-zinc-600 leading-relaxed">{tool.whatItIsNot}</p>
+          <p className="text-sm text-zinc-600 leading-relaxed">
+            <LinkedText text={tool.whatItIsNot} onOpenGlossary={onOpenGlossary} />
+          </p>
         </div>
       </div>
 
@@ -168,7 +173,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
         <>
           {/* Progressive Depth Ladder Navigation */}
           <div className="sticky top-16 z-30 -mx-2 px-2 py-2.5 mb-6 bg-[#FAFAFA]/90 backdrop-blur-md">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-white border border-zinc-200/90 shadow-tactile">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-1.5 rounded-2xl bg-white border border-zinc-200/90 shadow-tactile">
               {depthTabs.map((t) => {
                 const active = depth === t.id;
                 return (
@@ -200,34 +205,18 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
           {depth === '30s' && (
             <div className="space-y-6 animate-fade-in">
               {demo ? (
-                <ShortDemoPlayer demo={demo} toolName={tool.name} />
+                <ShortDemoPlayer
+                  demo={demo}
+                  toolName={tool.name}
+                  onOpenGlossary={onOpenGlossary}
+                />
               ) : (
-                <PlayableModel simulation={sim} />
-              )}
-
-              {/* Optional interactive sandbox toggle for curious learners */}
-              {demo && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-zinc-50/80 px-5 py-3.5">
-                    <div className="text-xs sm:text-sm text-zinc-600">
-                      Want to toggle the settings yourself and see what changes?
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowSandbox((v) => !v)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 text-zinc-900 text-xs font-medium hover:border-zinc-400 transition-colors cursor-pointer shrink-0"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      {showSandbox ? 'Hide interactive sandbox' : 'Try interactive sandbox'}
-                    </button>
-                  </div>
-                  {showSandbox && <PlayableModel simulation={sim} />}
-                </div>
+                <PlayableModel simulation={sim} onOpenGlossary={onOpenGlossary} />
               )}
 
               <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
                 <div className="text-xs sm:text-sm text-zinc-600">
-                  Next up: see how {tool.name} works in 3 visual steps + a quick self-check.
+                  Next up: 3-step high-level explanation followed by an interactive {tool.name} simulation.
                 </div>
                 <button
                   type="button"
@@ -241,7 +230,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </div>
           )}
 
-          {/* Tab 2: 5 minutes — Visual 3-Step Flow + Side-by-Side Comparison + Self-Check */}
+          {/* Tab 2: 5 minutes — High-Level Visual Guide FIRST, then Interactive Simulation */}
           {depth === '5m' && (
             <div className="space-y-7 animate-fade-in">
               <section>
@@ -263,7 +252,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                           {step.title}
                         </h3>
                         <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed">
-                          {step.body}
+                          <LinkedText text={step.body} onOpenGlossary={onOpenGlossary} />
                         </p>
                       </div>
                       {step.termIds && step.termIds.length > 0 && (
@@ -303,7 +292,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                       {guide.visualComparison.leftLabel}
                     </div>
                     <p className="text-sm text-rose-950/85 leading-relaxed">
-                      {guide.visualComparison.leftText}
+                      <LinkedText
+                        text={guide.visualComparison.leftText}
+                        onOpenGlossary={onOpenGlossary}
+                      />
                     </p>
                   </div>
                   <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4">
@@ -312,13 +304,44 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                       {guide.visualComparison.rightLabel}
                     </div>
                     <p className="text-sm text-emerald-950/90 leading-relaxed">
-                      {guide.visualComparison.rightText}
+                      <LinkedText
+                        text={guide.visualComparison.rightText}
+                        onOpenGlossary={onOpenGlossary}
+                      />
                     </p>
                   </div>
                 </div>
               </section>
 
-              <SelfCheck questions={guide.quiz} />
+              {/* Interactive Simulation — right after the high-level explanation */}
+              <section className="space-y-3">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-zinc-400">
+                  <Play className="w-3.5 h-3.5" />
+                  Now try it yourself · Interactive simulation
+                </div>
+                <PlayableModel simulation={sim} onOpenGlossary={onOpenGlossary} />
+              </section>
+
+              <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
+                <div className="text-xs sm:text-sm text-zinc-600">
+                  Next up: lock in your intuition with a quick self-check test.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDepth('test')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-950 text-white text-xs font-medium hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                >
+                  Take the Test
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 3: Test — Dedicated Self-Check Tab */}
+          {depth === 'test' && (
+            <div className="space-y-6 animate-fade-in">
+              <SelfCheck questions={guide.quiz} onOpenGlossary={onOpenGlossary} />
 
               <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
                 <div className="text-xs sm:text-sm text-zinc-600">
@@ -374,7 +397,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                     How to connect it
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
-                    {guide.inYourStack.howToConnect}
+                    <LinkedText
+                      text={guide.inYourStack.howToConnect}
+                      onOpenGlossary={onOpenGlossary}
+                    />
                   </p>
                 </div>
 
@@ -384,7 +410,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                     What it costs
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
-                    {guide.inYourStack.costSummary}
+                    <LinkedText
+                      text={guide.inYourStack.costSummary}
+                      onOpenGlossary={onOpenGlossary}
+                    />
                   </p>
                 </div>
               </div>
@@ -397,7 +426,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                 <ul className="space-y-2 text-sm text-amber-950/85 list-disc pl-5">
                   {guide.inYourStack.whereItBreaks.map((item, i) => (
                     <li key={i} className="leading-relaxed">
-                      {item}
+                      <LinkedText text={item} onOpenGlossary={onOpenGlossary} />
                     </li>
                   ))}
                 </ul>
@@ -409,7 +438,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                     Everyday workflow
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
-                    {guide.inYourStack.dayToDay}
+                    <LinkedText
+                      text={guide.inYourStack.dayToDay}
+                      onOpenGlossary={onOpenGlossary}
+                    />
                   </p>
                 </div>
 
@@ -418,7 +450,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                     When to pick another tool
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed">
-                    {guide.inYourStack.chooseElsewhere}
+                    <LinkedText
+                      text={guide.inYourStack.chooseElsewhere}
+                      onOpenGlossary={onOpenGlossary}
+                    />
                   </p>
                 </div>
               </div>
@@ -458,7 +493,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                 </h2>
                 <p className="text-sm text-zinc-600 mb-5">
                   <strong className="font-semibold text-zinc-900">What you will end up with: </strong>
-                  {guide.realBuild.whatYouBuild}
+                  <LinkedText
+                    text={guide.realBuild.whatYouBuild}
+                    onOpenGlossary={onOpenGlossary}
+                  />
                 </p>
 
                 <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 mb-6">
@@ -467,7 +505,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                   </div>
                   <ul className="space-y-1.5 text-sm text-zinc-700 list-disc pl-5">
                     {guide.realBuild.prerequisites.map((p, i) => (
-                      <li key={i}>{p}</li>
+                      <li key={i}>
+                        <LinkedText text={p} onOpenGlossary={onOpenGlossary} />
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -486,7 +526,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
                           {step.title}
                         </h3>
                       </div>
-                      <p className="text-sm text-zinc-600 mb-3 pl-8">{step.detail}</p>
+                      <p className="text-sm text-zinc-600 mb-3 pl-8">
+                        <LinkedText text={step.detail} onOpenGlossary={onOpenGlossary} />
+                      </p>
 
                       {step.command && (
                         <div className="ml-0 sm:ml-8 rounded-xl bg-zinc-950 text-zinc-100 px-4 py-3 flex items-center justify-between gap-3 font-mono-code text-xs overflow-x-auto">
@@ -531,7 +573,10 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
 
                 <div className="mt-6 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-4 text-sm text-emerald-950">
                   <strong className="font-semibold">How to check it worked: </strong>
-                  {guide.realBuild.verifyCheck}
+                  <LinkedText
+                    text={guide.realBuild.verifyCheck}
+                    onOpenGlossary={onOpenGlossary}
+                  />
                 </div>
               </div>
             </div>
@@ -550,7 +595,9 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
               <div className="text-xs font-semibold text-zinc-950 mb-1.5">
                 Best used when
               </div>
-              <p className="text-sm text-zinc-600 leading-relaxed">{tool.bestWhen}</p>
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                <LinkedText text={tool.bestWhen} onOpenGlossary={onOpenGlossary} />
+              </p>
             </div>
             <div className="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4">
               <div className="text-xs font-semibold text-zinc-950 mb-1.5">

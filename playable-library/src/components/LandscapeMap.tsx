@@ -17,10 +17,12 @@ import {
   type LayerId,
 } from '../data/landscape';
 import { ToolIcon } from './ToolIcon';
+import { LinkedText } from './LinkedText';
 
 interface LandscapeMapProps {
   onSelectTool: (toolId: string) => void;
   onSelectSetup: (setupId: string) => void;
+  onOpenGlossary?: (termId: string) => void;
 }
 
 interface Point {
@@ -41,6 +43,7 @@ interface LineGeometry {
 export const LandscapeMap: React.FC<LandscapeMapProps> = ({
   onSelectTool,
   onSelectSetup,
+  onOpenGlossary,
 }) => {
   const [hoveredTool, setHoveredTool] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<string>('all');
@@ -326,7 +329,9 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                       >
                         <X className="w-3 h-3" />
                       </button>
-                      <p className="pr-4">{layer.explainer}</p>
+                      <p className="pr-4">
+                        <LinkedText text={layer.explainer} onOpenGlossary={onOpenGlossary} />
+                      </p>
                     </div>
                   )}
                 </div>

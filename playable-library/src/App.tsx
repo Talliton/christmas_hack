@@ -13,10 +13,21 @@ type Route =
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ view: 'landscape' });
+  const [returnRoute, setReturnRoute] = useState<Route | null>(null);
 
   const navigate = (next: Route) => {
+    if (next.view !== 'vocabulary') {
+      setReturnRoute(null);
+    }
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openGlossaryTerm = (termId: string) => {
+    if (route.view !== 'vocabulary') {
+      setReturnRoute(route);
+    }
+    setRoute({ view: 'vocabulary', termId });
   };
 
   return (
@@ -125,6 +136,7 @@ export default function App() {
           <LandscapeMap
             onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
             onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+            onOpenGlossary={openGlossaryTerm}
           />
         )}
 
@@ -134,7 +146,7 @@ export default function App() {
             onBack={() => navigate({ view: 'landscape' })}
             onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
             onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
-            onOpenGlossary={(termId) => navigate({ view: 'vocabulary', termId })}
+            onOpenGlossary={openGlossaryTerm}
           />
         )}
 
@@ -142,11 +154,23 @@ export default function App() {
           <SetupsPage
             initialSetupId={route.setupId}
             onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+            onOpenGlossary={openGlossaryTerm}
           />
         )}
 
         {route.view === 'vocabulary' && (
-          <VocabularyPage highlightId={route.termId} />
+          <VocabularyPage
+            highlightId={route.termId}
+            onBack={
+              returnRoute
+                ? () => {
+                    const prev = returnRoute;
+                    setReturnRoute(null);
+                    setRoute(prev);
+                  }
+                : undefined
+            }
+          />
         )}
       </main>
 

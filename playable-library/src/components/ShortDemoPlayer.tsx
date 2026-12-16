@@ -20,10 +20,12 @@ import {
 } from 'lucide-react';
 import type { ToolDemoClip, DemoScene } from '../data/demos';
 import { ToolIcon } from './ToolIcon';
+import { LinkedText } from './LinkedText';
 
 interface ShortDemoPlayerProps {
   demo: ToolDemoClip;
   toolName: string;
+  onOpenGlossary?: (termId: string) => void;
 }
 
 function formatTime(sec: number): string {
@@ -164,6 +166,7 @@ const SceneVisual: React.FC<{ scene: DemoScene; toolId: string }> = ({
 export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
   demo,
   toolName,
+  onOpenGlossary,
 }) => {
   const [elapsed, setElapsed] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -205,7 +208,7 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
           In plain English · What {toolName} actually does
         </div>
         <p className="text-base sm:text-[17px] text-zinc-900 leading-relaxed mb-5">
-          {demo.plainExplanation}
+          <LinkedText text={demo.plainExplanation} onOpenGlossary={onOpenGlossary} />
         </p>
 
         {/* Simple Input -> Tool -> Output strip */}
@@ -215,7 +218,7 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
               You give it
             </div>
             <div className="text-xs sm:text-sm font-medium text-zinc-900">
-              {demo.youGive}
+              <LinkedText text={demo.youGive} onOpenGlossary={onOpenGlossary} />
             </div>
           </div>
 
@@ -226,7 +229,7 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
               {toolName} does
             </div>
             <div className="text-xs sm:text-sm font-medium text-white">
-              {demo.toolDoes}
+              <LinkedText text={demo.toolDoes} onOpenGlossary={onOpenGlossary} dark />
             </div>
           </div>
 
@@ -237,7 +240,7 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
               You get back
             </div>
             <div className="text-xs sm:text-sm font-medium text-emerald-950">
-              {demo.youGet}
+              <LinkedText text={demo.youGet} onOpenGlossary={onOpenGlossary} />
             </div>
           </div>
         </div>
@@ -282,7 +285,11 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
 
           {/* Cinema Caption Bar */}
           <p className="mt-6 max-w-2xl text-center text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">
-            {currentScene.caption}
+            <LinkedText
+              text={currentScene.caption}
+              onOpenGlossary={onOpenGlossary}
+              dark
+            />
           </p>
 
           {/* Paused Overlay Indicator */}
@@ -347,13 +354,29 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
 
-            {/* Clickable progress bar */}
+            {/* Clickable & keyboard-accessible progress bar */}
             <div
               role="slider"
+              tabIndex={0}
               aria-label="Demo timeline"
               aria-valuemin={0}
               aria-valuemax={demo.durationSec}
               aria-valuenow={Math.floor(elapsed)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  setElapsed((prev) => Math.min(demo.durationSec, prev + 1));
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  setElapsed((prev) => Math.max(0, prev - 1));
+                } else if (e.key === 'Home') {
+                  e.preventDefault();
+                  setElapsed(0);
+                } else if (e.key === 'End') {
+                  e.preventDefault();
+                  setElapsed(demo.durationSec - 0.1);
+                }
+              }}
               onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 const pct = Math.max(
@@ -362,7 +385,7 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
                 );
                 setElapsed(pct * demo.durationSec);
               }}
-              className="relative flex-1 h-2 rounded-full bg-white/15 cursor-pointer overflow-hidden"
+              className="relative flex-1 h-2 rounded-full bg-white/15 cursor-pointer overflow-hidden focus:outline-none focus:ring-2 focus:ring-white/60"
             >
               <div
                 className="h-full bg-white rounded-full transition-all duration-100"

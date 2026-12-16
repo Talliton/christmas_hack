@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 import type { QuizQuestion } from '../data/toolGuides';
+import { LinkedText } from './LinkedText';
 
 interface SelfCheckProps {
   questions: QuizQuestion[];
+  onOpenGlossary?: (termId: string) => void;
 }
 
-export const SelfCheck: React.FC<SelfCheckProps> = ({ questions }) => {
+export const SelfCheck: React.FC<SelfCheckProps> = ({
+  questions,
+  onOpenGlossary,
+}) => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
   const answeredCount = Object.keys(answers).length;
@@ -52,7 +57,7 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ questions }) => {
               Question {qIdx + 1} of {questions.length}
             </div>
             <p className="text-sm font-medium text-zinc-950 mb-3.5 leading-snug">
-              {q.question}
+              <LinkedText text={q.question} onOpenGlossary={onOpenGlossary} />
             </p>
 
             <div className="space-y-2">
@@ -102,7 +107,7 @@ export const SelfCheck: React.FC<SelfCheckProps> = ({ questions }) => {
                 <strong className="font-semibold">
                   {isCorrect ? 'Exactly right. ' : 'Not quite. '}
                 </strong>
-                {q.explanation}
+                <LinkedText text={q.explanation} onOpenGlossary={onOpenGlossary} />
               </div>
             )}
           </div>
