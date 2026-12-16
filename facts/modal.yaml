@@ -3,7 +3,7 @@ last_checked: '2026-12-16'
 claims:
   - id: modal.app.lifecycle
     section: howItWorks
-    claim: An App groups Functions. A deployed App stays available, unlike a one-off run.
+    claim: An App groups Functions. A deployed App stays available until you stop it through the dashboard or CLI.
     source: https://modal.com/docs/guide/apps
   - id: modal.function.pool
     section: howItWorks
@@ -137,3 +137,19 @@ claims:
     section: operation
     claim: Sandbox.exec() starts a process with readable output.
     source: https://modal.com/docs/guide/sandbox-spawn
+  - id: modal.build.fastapi
+    section: setup
+    claim: Add fastapi[standard] to the image. A typed parameter on a GET web function receives the value from the URL’s query string.
+    source: https://modal.com/docs/guide/webhooks
+  - id: modal.build.serve
+    section: setup
+    claim: The modal serve command starts an ephemeral Web Function with a temporary public URL.
+    source: https://modal.com/docs/guide/webhooks
+  - id: modal.build.deploy
+    section: setup
+    claim: Use modal deploy with the Python file to deploy an App.
+    source: https://modal.com/docs/cli/latest/deploy
+  - id: modal.build.stop
+    section: operation
+    claim: The modal app stop command stops a deployed App and terminates its containers.
+    source: https://modal.com/docs/cli/latest/app#modal-app-stop

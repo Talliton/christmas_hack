@@ -8,6 +8,7 @@ const stack = {
   'Ways in': [
     { text: 'Use the Python SDK to call a deployed function with Function.from_name(...).remote(...).', source: sources.trigger },
     { text: 'Use the modal CLI to run and deploy code.', source: sources.apps },
+    { text: 'Use the dashboard to find deployed Apps and stop ones you no longer need.', source: sources.apps },
     { text: 'Use @modal.fastapi_endpoint() when your caller needs an HTTP URL rather than the Python SDK.', source: sources.web },
   ],
   'Signing in': [
@@ -87,7 +88,7 @@ const stack = {
     </ul>
     <h3>Operate and inspect</h3>
     <p>
-      Find your App in the <a href={sources.observability}>dashboard</a> and check its Functions.
+      Find your App in the <a href="https://modal.com/apps">dashboard</a> and check its Functions.
       If a call is slow, start by comparing its status and execution time in the <a href={sources.observability}>call history</a>.
       Use the tools below to see what happened inside the container.
     </p>
@@ -99,15 +100,57 @@ const stack = {
       <li><strong>Sandbox:</strong> A <a href={sources.sandboxes}>Sandbox</a> runs code you supply at runtime. Use <a href={sources.sandboxCommands}><code>Sandbox.exec()</code></a> to start a process and read its output.</li>
     </ul>
   </div>
-  <Question
-    slot="exercise"
-    client:load
-    question="The first call is slow. Which setting fixes it?"
-    answers={[
-      { label: 'Set min_containers=1', correct: true, why: 'It keeps one container warm so a call can skip startup when that container is free.' },
-      { label: 'Raise max_containers', why: 'This raises the ceiling but does not keep a container ready between calls.' },
-      { label: 'Raise scaledown_window', why: 'This can help between nearby calls, but it cannot ready a container before the first call.' },
-    ]}
-    source={sources.coldStart}
-  />
+  <div slot="exercise">
+    <Question
+      client:load
+      question="The first call is slow. Which setting fixes it?"
+      answers={[
+        { label: 'Set min_containers=1', correct: true, why: 'It keeps one container warm so a call can skip startup when that container is free.' },
+        { label: 'Raise max_containers', why: 'This raises the ceiling but does not keep a container ready between calls.' },
+        { label: 'Raise scaledown_window', why: 'This can help between nearby calls, but it cannot ready a container before the first call.' },
+      ]}
+      source={sources.coldStart}
+    />
+    <h3>Build it: deploy a function you can call by URL</h3>
+    <p>
+      Use the <a href="https://github.com/Talliton/christmas_hack/tree/main/starters/modal-first-function">first-function starter</a>
+      to turn a square function into a <a href={sources.web}>web endpoint</a>.
+      You’ll need Python and a <a href={sources.gettingStarted}>Modal account</a>.
+      Review the <a href={sources.billing}>usage costs</a> before deploying.
+    </p>
+    <p>Run the included check against your URL. Then find the App in the dashboard and confirm that its <a href={sources.logs}>logs</a> show the calls.</p>
+  </div>
+  <div slot="quiz">
+    <h3>Check your understanding</h3>
+    <Question
+      client:load
+      question="Where should a generated file go if it must survive container shutdown?"
+      answers={[
+        { label: 'In a container’s scratch directory', why: 'The scratch directory is not persistent storage.' },
+        { label: 'On a mounted Volume', correct: true, why: 'A Volume stores files independently of the container. Commit the writes so they persist.' },
+        { label: 'In a Function’s local variable', why: 'A local variable lives only in the running process.' },
+      ]}
+      source={sources.volumes}
+    />
+    <Question
+      client:load
+      question="Which command keeps your App available after the command exits?"
+      answers={[
+        { label: 'modal run app.py', why: 'This runs an ephemeral App for a test or one-off task.' },
+        { label: 'modal deploy app.py', correct: true, why: 'A deployed App stays available until you stop it.' },
+        { label: 'modal serve app.py', why: 'This creates an ephemeral App for developing a web endpoint.' },
+      ]}
+      source={sources.apps}
+    />
+    <Question
+      client:load
+      question="What should you set to require a proxy token for a web function?"
+      answers={[
+        { label: 'min_containers=1', why: 'A warm container does not change who can call the function.' },
+        { label: 'A larger CPU request', why: 'Resource settings do not control access.' },
+        { label: 'requires_proxy_auth=True', correct: true, why: 'This enables proxy token authentication. Web functions are public by default.' },
+      ]}
+      source={sources.proxyAuth}
+    />
+  </div>
 </ToolPage>
