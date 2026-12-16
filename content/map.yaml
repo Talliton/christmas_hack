@@ -1,0 +1,6 @@
+layers:
+  - models
+  - agents that do work
+  - places where code runs
+  - data and memory
+  - checking and monitoring

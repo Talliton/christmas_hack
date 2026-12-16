@@ -1,0 +1,47 @@
+---
+import "../styles/tokens.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Tools Map</title>
+  </head>
+  <body>
+    <main data-pagefind-body>
+      <h1>AI Tools Map</h1>
+      <p>See what AI tools do and how they fit together.</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  main {
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding: clamp(var(--space-16), 16vw, var(--space-32)) var(--space-6);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+  }
+
+  p {
+    margin: var(--space-4) 0 0;
+    color: var(--color-muted);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+</style>
