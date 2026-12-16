@@ -12,7 +12,7 @@ Version: 16 Dec 2026.
 
 A wiki of AI tools for people who are new to AI and want to use it. Every tool is explained by a small **playable model** that the reader operates, placed on a shared **map** of the field, with every claim traced to the tool's **official documentation**. The reader finishes each tool by **building** one small real thing with it.
 
-The promise to the reader: pick any tool, and within minutes you can explain what it does, how it works, and when you would use it. Within an hour you have made something with it. By the end of its pages you can put the tool into your own stack and run it for real work.
+The promise to the reader: pick any tool, and within minutes you can explain what it does, how it works, and when you would use it. Within 15 minutes you have made something with it. By the end of its pages you can put the tool into your own stack and run it for real work.
 
 ## Depth: practical and deep, never high-level
 
@@ -90,10 +90,10 @@ Everything before the build works with no account, no card and no terminal. Each
 1. **Play the model.** The visualisation at the top of the tool page: step through it, click actors, change settings.
 2. **Exercises in the playable model.** Modal: "the first call is slow; change one setting so the tenth call is fast". Devin: "this task description gets a poor result; add the missing details (what done looks like, which files, how to test) so Devin succeeds". The reader picks from structured options, because a static site cannot judge free text.
 3. **A tutorial in the playable model.** One real task, start to finish, run inside the model. The reader sees the real commands, prompts and outputs from the docs, but nothing runs on a vendor account. Modal: deploy a first function. Devin: take a first task to a merged pull request.
-4. **A small build on your own account,** under an hour, once the reader has the vendor account it needs. Starter files make sure a first run cannot fail for reasons unrelated to the tool.
+4. **A small build on your own account,** about 15 minutes, counted from when the reader has the vendor account it needs. Starter files make sure a first run cannot fail for reasons unrelated to the tool, and keep the build small enough to fit the time.
    - Modal: put a small function online that anyone can call through a link.
    - Devin: have Devin add one feature to a practice repository, then review and merge its pull request.
-   - Setup (advanced): have Devin train a small model on a Modal GPU, following the vendors' own walkthrough (https://docs.devin.ai/tutorial-library/post-training-modal.md). Devin Outposts needs a paid Devin plan (Pro, Max or Teams, per https://docs.devin.ai/cloud/outposts/overview.md); the cost note says so before the reader starts.
+   - Setup (advanced): have Devin train a small model on a Modal GPU, following the vendors' own walkthrough (https://docs.devin.ai/tutorial-library/post-training-modal.md). Devin Outposts needs a paid Devin plan (Pro, Max or Teams, per https://docs.devin.ai/cloud/outposts/overview.md); the cost note says so before the reader starts. This setup takes longer than 15 minutes and states its expected time up front.
 
 Builds state the cost and required plan up front. Their checks are scripts the reader runs (for example, call the deployed link and compare the answer), shipped in the starter files. The "what you built" page in version 0 is a static page showing the reader's own result (a live Modal link, a merged pull request); a hosted result page comes later. A hosted in-browser workspace comes later, after the format is proven.
 
