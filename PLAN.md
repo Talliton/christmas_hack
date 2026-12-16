@@ -90,7 +90,7 @@ Two tools, Devin and Modal. They sit in different layers (an agent, and a place 
 3. Map: the full layer structure, these two tools placed, other layers shown as coming
 4. Tutorials: a first Devin task to a merged pull request; a first function deployed on Modal
 5. Exercises (2 or 3 per tool) and one build per tool
-6. About 20 concepts: AI agent, session, sandbox, container, image, serverless, cold start, volume, secret, control plane and data plane, queue, repository, pull request, GPU, fine-tuning, API, CLI
+6. 17 concepts: AI agent, session, sandbox, container, image, serverless, cold start, volume, secret, control plane and data plane, queue, repository, pull request, GPU, fine-tuning, API, CLI
 
 ## Phases
 
@@ -153,7 +153,7 @@ Not for agents: these need judgement, money or accounts.
 ## Repository layout
 
 ```text
-AGENTS.md                               this file
+PLAN.md                                 this file
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs as markdown
 content/
   map.yaml                              layers of the map and which tools sit in each
@@ -212,14 +212,15 @@ A setup's model lists the tool models it joins and a `links` map saying which ac
 
 | ID | Task | Depends on | Done when |
 | --- | --- | --- | --- |
-| T01 | Repository skeleton: stack, `pnpm check`, CI, this AGENTS.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
+| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
 | T02 | Ingest script for both docs sources into a dated snapshot; diff script | T01 | Snapshot committed; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet: claims for the tool page, each with a snapshot URL | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every claim's URL exists in the snapshot; a human has reviewed it |
-| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows, including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; a Playwright test clicks through it |
-| T05 | Devin fact sheet and tool page, as T03 and T04 | T02 | Same as T04; the model plays task, plan, work in its machine, pull request |
+| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows, including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
+| T05a | Devin fact sheet, as T03 | T02 | Same as T03, for Devin |
+| T05b | Devin tool page with a hand-built model, as T04 | T05a | Same as T04; the model plays task, plan, work in its machine, pull request |
 | T06 | Zod schemas for all page types and the model format | T01, go decision | Fixture pages with a missing field or a broken slug fail the build |
 | T07 | Engine player: renders any model file; step forward and back; click an actor for its card | T06 | Playwright passes on three fixture models of different shapes |
-| T08 | Rebuild the Modal and Devin pages from model files | T04, T05, T07 | T04's and T05's Playwright tests pass unchanged against the new pages |
+| T08 | Rebuild the Modal and Devin pages from model files | T04, T05b, T07 | T04's and T05b's Playwright tests pass unchanged against the new pages |
 | T09 | Hover cards, concept pages by the two-use rule, backlinks | T06 | A slug used once shows only a hover card; used twice gets a page; backlinks list every linking page |
 | T10 | Layouts for every page type; Sources block; banner when lastChecked is over 30 days old | T06 | Each layout renders its fixture; the banner shows on a stale fixture |
 | T11 | Joined models; the Devin on Modal setup page | T07, T08 | The combined model shows which tool does each part; every step cites Devin or Modal docs |
@@ -228,10 +229,10 @@ A setup's model lists the tool models it joins and a `links` map saying which ac
 | T14 | Exercises with the checker, 2 or 3 per tool | T07 | Each exercise passes with the intended answer and fails with a wrong one, in tests |
 | T15 | Builds: brief, starter repository, hints one at a time, check, shareable result page | T10 | Each build's check passes on a finished example and fails on the starter |
 | T16 | Search and the site's own llms.txt | T10 | Search finds every page by title; llms.txt lists every page |
-| T17 | Write the version 0 concept pages (about 20) | T03, T05, T09 | Each has a sourced definition; no concept link on the site is broken |
+| T17 | Write the 17 version 0 concepts | T03, T05a, T09 | Each has a sourced short definition and a hover card; full pages exist only where the two-use rule applies; no concept link on the site is broken |
 | T18 | Weekly monitoring: ingest, diff, open an issue listing pages whose sources changed | T02 | A test with a changed fixture snapshot opens the right issue |
 
-T01 to T05 are phase 0. T06 onward starts only after a human records a go decision.
+T01 to T05b are phase 0. T06 onward starts only after a human records a go decision.
 
 ## Writing rules for content
 
