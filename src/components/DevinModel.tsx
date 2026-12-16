@@ -1,7 +1,7 @@
 import Model from './Model';
 import { doc } from '../data/docs';
 export default function DevinModel() {
-  return <Model name="Devin" color="agents" note="one short task with no surprises. Real sessions go back and forth, and even a clear task can need fixes."
+  return <Model lesson="devin-play" name="Devin" color="agents" note="one short task with no surprises. Real sessions go back and forth, and even a clear task can need fixes."
     nodes={[{ id: 'you', kind: 'you', label: 'You' }, { id: 'devin', kind: 'cloud', label: 'Devin' }, { id: 'box', kind: 'machine', label: 'Its computer' }, { id: 'repo', kind: 'repo', label: 'Your code' }]}
     controls={[{ id: 'task', label: 'Your task', options: ['Clear', 'Vague'] }]}
     steps={(v) => {

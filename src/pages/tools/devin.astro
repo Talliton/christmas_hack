@@ -32,9 +32,9 @@ const stack: [string, { t: string; s: string }[]][] = [
     <p class="small">Sources: <a href={doc.dStart}>first session</a>, <a href={doc.dPrompt}>writing good tasks</a>, <a href={doc.dWhen}>when to use Devin</a></p>
   </div>
   <div slot="do" class="do">
-    <div><h3>Exercise: fix a vague task</h3><p>“Make the button better” gets a poor result. Add what Devin is missing.</p></div><PromptLab client:visible />
-    <div><h3>Tutorial: from first task to merged change</h3><p>Choose the right move at each step.</p></div>
-    <Tutorial client:visible color="agents" done="You took a task from an idea to a merged change, and checked it yourself." stages={[
+    <div id="exercise"><h3>Exercise: fix a vague task</h3><p>“Make the button better” gets a poor result. Add what Devin is missing.</p></div><PromptLab client:load />
+    <div id="tutorial"><h3>Tutorial: from first task to merged change</h3><p>Choose the right move at each step.</p></div>
+    <Tutorial lesson="devin-tutorial" client:load color="agents" done="You took a task from an idea to a merged change, and checked it yourself." stages={[
       { title: 'Pick code', task: 'Which repository should you use for your first try?', source: doc.dStart, moves: [{ text: 'A small practice one', ok: true, why: 'Mistakes are harmless, and it is quick to check.' }, { text: 'Your company’s main product', why: 'Learn on something where a mistake costs nothing.' }], shows: 'Repository: practice-site\nFiles: index.html, style.css, README.md' },
       { title: 'Plan', task: 'You want ideas before any code changes.', source: doc.dStart, moves: [{ text: 'Use Agent mode', why: 'Agent mode starts changing code.' }, { text: 'Use Ask mode', ok: true, why: 'Ask mode reads your code and plans, but changes nothing.' }], shows: 'You: How would you add a dark mode button?\nDevin: One button in index.html, colours in style.css.' },
       { title: 'Send it', task: 'Which task would you send?', source: doc.dPrompt, moves: [{ text: 'Add dark mode and make it nice', why: 'Nobody can check “nice”. Say what done looks like.' }, { text: 'Add a dark mode button to index.html. Keep text readable. Check both modes in the browser.', ok: true, why: 'It says where, what and how to check.' }], shows: 'Session started\nEditing index.html, style.css\nChecking both modes in the browser' },
@@ -48,7 +48,7 @@ const stack: [string, { t: string; s: string }[]][] = [
     <details><summary>Hint 1</summary><p>If you can’t see your repository, check which ones Devin is allowed to use on GitHub.</p></details><details><summary>Hint 2</summary><p>Reading the changes is the point. Look for anything you didn’t ask for.</p></details></div>
     <div><h3>The task to paste</h3><pre><code>{prompt}</code></pre><p class="small mute">We have not run this exact task yet.</p></div>
   </div>
-  <Quiz slot="quiz" client:visible items={[
+  <Quiz lesson="devin-quiz" slot="quiz" client:load items={[
     { q: 'When does your main code change?', right: 2, source: doc.dStart, a: [['As Devin types', 'It works on a copy, on its own computer.'], ['When the pull request opens', 'A pull request is only a proposal.'], ['When someone merges the pull request', 'Until then it is only a suggestion.']] },
     { q: 'Which is the best task?', right: 1, source: doc.dPrompt, a: [['“Improve the website”', 'Improve what, and how would anyone know it worked?'], ['“On contact.html, show an error if the email is empty. Add a test.”', 'It gives a place, a result and a check.'], ['“Fix everything, quickly”', 'There is no clear finish.']] },
     { q: 'You want a plan, but no code changes. What do you use?', right: 0, source: doc.dStart, a: [['Ask mode', 'It explores and plans without editing.'], ['Agent mode', 'That mode writes code and opens pull requests.'], ['A pull request', 'That comes after the code changes.']] },

@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { finish } from '../data/progress';
 import s from './practice.module.css';
 
 /* ---------- Guided tutorial: pick the right move, see what happens ---------- */
 export type Move = { text: string; ok?: boolean; why: string };
 export type Stage = { title: string; task: string; moves: Move[]; shows: string; source: string };
-export function Tutorial({ stages, color, done }: { stages: Stage[]; color: string; done: string }) {
+export function Tutorial({ lesson, stages, color, done }: { lesson: string; stages: Stage[]; color: string; done: string }) {
   const [at, setAt] = useState(0);
   const [miss, setMiss] = useState('');
   const [open, setOpen] = useState(false);
   const st = stages[at];
+  useEffect(() => { if (!st) finish(lesson); }, [st, lesson]);
   return (
     <div className={s.tutorial} style={{ ['--c' as string]: `var(--${color})` }}>
       <ol className={s.track} aria-label="Progress">{stages.map((x, k) => <li key={x.title} data-done={k < at || undefined} aria-current={k === at ? 'step' : undefined}>{x.title}</li>)}</ol>
@@ -37,7 +39,10 @@ export function ColdStartLab() {
   const cold = calls.map((t, i) => min === 0 && (i === 0 || t - calls[i - 1]! > gap));
   const paid = min ? END : calls.reduce((n, t, i) => n + Math.min(gap, (calls[i + 1] ?? END) - t), 0);
   const slow = cold.filter(Boolean).length;
-  const goal = [slow === 1 && min === 0, slow === 0];
+  const now = slow === 0 ? 1 : slow === 1 && min === 0 ? 0 : -1;
+  const [goal, setGoal] = useState([false, false]);
+  useEffect(() => { if (now >= 0) setGoal((g) => g.map((x, i) => x || i === now)); }, [now]);
+  useEffect(() => { if (goal[0] && goal[1]) finish('modal-exercise'); }, [goal]);
   return (
     <div className={s.lab} style={{ ['--c' as string]: 'var(--compute)' }}>
       <div className={s.controls}>
@@ -67,6 +72,7 @@ export function PromptLab() {
   const [on, setOn] = useState<number[]>([]);
   const [sent, setSent] = useState(false);
   const missing = parts.filter((p, i) => p.ok && !on.includes(i)).map((p) => p.k), extra = parts.filter((p, i) => !p.ok && on.includes(i)).length;
+  useEffect(() => { if (sent && !missing.length) finish('devin-exercise'); }, [sent, missing.length]);
   return (
     <div className={s.lab} style={{ ['--c' as string]: 'var(--agents)' }}>
       <p>Pick the details that would help, then send the task.</p>
@@ -80,9 +86,10 @@ export function PromptLab() {
 
 /* ---------- Quiz ---------- */
 export type Q = { q: string; a: [text: string, why: string][]; right: number; source: string };
-export function Quiz({ items }: { items: Q[] }) {
+export function Quiz({ lesson, items }: { lesson: string; items: Q[] }) {
   const [got, setGot] = useState<Record<number, number>>({});
   const score = items.filter((x, i) => got[i] === x.right).length;
+  useEffect(() => { if (score === items.length) finish(lesson); }, [score, items.length, lesson]);
   return (
     <div className={s.quiz}>
       {items.map((x, i) => (

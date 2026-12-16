@@ -14,7 +14,8 @@ Open http://localhost:4321.
 
 ## What is here
 
-- **Library:** 15 tools in five layers, with lines between tools that work together
+- **Home:** your progress, lessons and a calendar of days you practised. Saved in your browser only
+- **Tool map:** 15 tools in five layers, with lines between tools that work together
 - **Modal and Devin pages:** a playable model, how it works, practical reference, exercise, tutorial, small build and quiz
 - **Use both:** running Devin on a Modal machine
 - **Words:** 22 plain definitions, also shown wherever a dotted word appears

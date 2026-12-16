@@ -32,9 +32,9 @@ const stack: [string, { t: string; s: string }[]][] = [
     <p class="small">Sources: <a href={doc.mFn}>functions</a>, <a href={doc.mCold}>cold starts</a>, <a href={doc.mScale}>scaling</a>, <a href={doc.mWeb}>putting code online</a></p>
   </div>
   <div slot="do" class="do">
-    <div><h3>Exercise: stop the slow calls</h3><p>Four people call your function over 35 minutes. Change the settings to meet each goal.</p></div><ColdStartLab client:visible />
-    <div><h3>Tutorial: put your first function online</h3><p>Choose the right move at each step. You’ll see the real commands.</p></div>
-    <Tutorial client:visible color="compute" done="Your function is online, and you know where to look when it breaks." stages={[
+    <div id="exercise"><h3>Exercise: stop the slow calls</h3><p>Four people call your function over 35 minutes. Change the settings to meet each goal.</p></div><ColdStartLab client:load />
+    <div id="tutorial"><h3>Tutorial: put your first function online</h3><p>Choose the right move at each step. You’ll see the real commands.</p></div>
+    <Tutorial lesson="modal-tutorial" client:load color="compute" done="Your function is online, and you know where to look when it breaks." stages={[
       { title: 'Install', task: 'You have Python. How do you get Modal?', source: doc.mStart, moves: [{ text: 'pip install modal', ok: true, why: 'This gives you the Python package and the modal command.' }, { text: 'modal install', why: 'The modal command doesn’t exist until you install it.' }], shows: '$ pip install modal\nInstalled' },
       { title: 'Sign in', task: 'Connect your laptop to your account.', source: doc.mStart, moves: [{ text: 'Paste your password into the code', why: 'Never put passwords in code. Anyone who sees the file could use them.' }, { text: 'modal setup', ok: true, why: 'Your browser opens, you sign in, and a token is saved on your laptop.' }], shows: '$ modal setup\nBrowser opened. Signed in.' },
       { title: 'Try it', task: 'Run your function once in the cloud.', source: doc.mStart, moves: [{ text: 'python first_app.py', why: 'That only runs the file on your laptop.' }, { text: 'modal run first_app.py', ok: true, why: 'Modal starts a container, runs it once and shows you the output.' }], shows: '$ modal run first_app.py\nStarting a container...\n49' },
@@ -48,7 +48,7 @@ const stack: [string, { t: string; s: string }[]][] = [
     <details><summary>Hint 1</summary><p>Squaring a number means multiplying it by itself.</p></details><details><summary>Hint 2</summary><p>Replace <code>None</code> with <code>x * x</code>.</p></details></div>
     <div><h3>The finished version</h3><pre><code>{starter}</code></pre><p class="small mute">We have not deployed this ourselves yet.</p></div>
   </div>
-  <Quiz slot="quiz" client:visible items={[
+  <Quiz lesson="modal-quiz" slot="quiz" client:load items={[
     { q: 'Your function has not been called all night. What is running?', right: 0, source: doc.mScale, a: [['Nothing, unless you asked for one to stay ready', 'By default Modal scales to zero.'], ['One container, always', 'Only if you set min_containers to 1 or more.'], ['Your laptop', 'Once deployed, it does not need your laptop.']] },
     { q: 'The first call takes ages and the rest are quick. Why?', right: 1, source: doc.mCold, a: [['The internet is slow', 'That would slow every call, not only the first.'], ['A cold start', 'The first call waited for a container to start.'], ['You ran out of credit', 'Then calls would fail, not speed up.']] },
     { q: 'Your job takes 20 minutes and keeps being stopped. What would you change?', right: 2, source: doc.mTime, a: [['min_containers', 'That keeps containers ready. It doesn’t give a job more time.'], ['The app’s name', 'A name changes nothing about time.'], ['timeout', 'The default is 5 minutes, so raise it.']] },

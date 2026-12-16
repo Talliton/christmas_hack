@@ -1,7 +1,7 @@
 import Model from './Model';
 import { doc } from '../data/docs';
 export default function BothModel() {
-  return <Model name="Devin on Modal" color="data" note="one session and one GPU. Training usually takes several tries."
+  return <Model lesson="both-play" name="Devin on Modal" color="data" note="one session and one GPU. Training usually takes several tries."
     nodes={[{ id: 'you', kind: 'you', label: 'You' }, { id: 'devin', kind: 'cloud', label: 'Devin Cloud' }, { id: 'queue', kind: 'queue', label: 'Queue' }, { id: 'box', kind: 'boxes', label: 'Modal sandbox' }]}
     controls={[{ id: 'job', label: 'Job', options: ['Train a small model', 'Fix a test'] }]}
     steps={(v) => {

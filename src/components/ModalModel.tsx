@@ -1,7 +1,7 @@
 import Model, { type Step } from './Model';
 import { doc } from '../data/docs';
 export default function ModalModel() {
-  return <Model name="Modal" color="compute" note="one container per call, and every call arrives together. Real start-up times vary."
+  return <Model lesson="modal-play" name="Modal" color="compute" note="one container per call, and every call arrives together. Real start-up times vary."
     nodes={[{ id: 'you', kind: 'you', label: 'You' }, { id: 'modal', kind: 'cloud', label: 'Modal' }, { id: 'box', kind: 'boxes', label: 'Containers' }]}
     controls={[{ id: 'calls', label: 'Calls at once', options: ['1', '3', '8'] }, { id: 'min', label: 'Keep ready', options: ['0', '1'] }]}
     steps={(v) => {

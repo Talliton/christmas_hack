@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { finish } from '../data/progress';
 import s from './model.module.css';
 
 export type Kind = 'you' | 'cloud' | 'boxes' | 'machine' | 'repo' | 'queue';
@@ -6,13 +7,13 @@ export type Node = { id: string; kind: Kind; label: string };
 export type Step = { say: string; source: string; send?: [from: string, to: string, what: string]; state: Record<string, string>; on?: string[]; count?: number; dash: [string, string][]; log: string };
 export type Control = { id: string; label: string; options: string[] };
 export type Vals = Record<string, string>;
-type Props = { name: string; color: string; note: string; nodes: Node[]; controls: Control[]; steps: (v: Vals) => Step[] };
+type Props = { lesson: string; name: string; color: string; note: string; nodes: Node[]; controls: Control[]; steps: (v: Vals) => Step[] };
 
 const art: Record<Kind, string> = {
   you: 'M12 14h56v36H12zM6 54h68l-6 8H12z', cloud: 'M20 58a15 15 0 010-30 22 22 0 0141-4 17 17 0 01-1 34z', boxes: '', machine: 'M10 12h60v42H10zM32 54h16v10H32zM24 64h32M20 24l8 7-8 7M34 40h16',
   repo: 'M18 10h44v56H18zM18 54h44M28 10v44', queue: 'M8 24h18v30H8zM31 24h18v30H31zM54 24h18v30H54z',
 };
-export default function Model({ name, color, note, nodes, controls, steps }: Props) {
+export default function Model({ lesson, name, color, note, nodes, controls, steps }: Props) {
   const [v, setV] = useState<Vals>(() => Object.fromEntries(controls.map((c) => [c.id, c.options[0]!])));
   const [at, setAt] = useState(0);
   const [play, setPlay] = useState(false);
@@ -21,6 +22,7 @@ export default function Model({ name, color, note, nodes, controls, steps }: Pro
   const go = (n: number) => setAt(Math.max(0, Math.min(list.length - 1, n)));
   useEffect(() => { if (!play) return; if (last) { setPlay(false); return; } const t = setTimeout(() => setAt(i + 1), 2600); return () => clearTimeout(t); }, [play, i, last]);
   useEffect(() => { if (log.current) log.current.scrollTop = 1e5; }, [i, v]);
+  useEffect(() => { if (last) finish(lesson); }, [last, lesson]);
   const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); else return; setPlay(false); e.preventDefault(); };
   const x = (id: string) => ((nodes.findIndex((n) => n.id === id) + .5) / nodes.length) * 100;
   return (

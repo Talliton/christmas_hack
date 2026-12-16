@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { CHECKED } from '../data/docs';
 interface Props { title: string; checked?: boolean }
 const { title, checked } = Astro.props;
-const nav = [['/', 'Library'], ['/tools/modal/', 'Modal'], ['/tools/devin/', 'Devin'], ['/setups/devin-on-modal/', 'Use both'], ['/words/', 'Words']];
+const nav = [['/', 'Home', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['/tools/modal/', 'Modal', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'], ['/tools/devin/', 'Devin', 'M5 8h14v10H5zM12 8V4M9 12v2M15 12v2M2 12v3M22 12v3'], ['/setups/devin-on-modal/', 'Both', 'M9 5a7 7 0 100 14A7 7 0 009 5zM15 5a7 7 0 110 14 7 7 0 010-14z'], ['/words/', 'Words', 'M5 4h6a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-4a2 2 0 00-2 2v14a2 2 0 012-2h4z']];
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -12,15 +12,16 @@ const nav = [['/', 'Library'], ['/tools/modal/', 'Modal'], ['/tools/devin/', 'De
     <title>{title}</title>
     <meta name="description" content="A playable library of AI tools. Learn Modal and Devin by using them, with no account." />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <header><nav class="wrap" aria-label="Main">{nav.map(([h, t]) => <a href={h} aria-current={Astro.url.pathname === h ? 'page' : undefined}>{t}</a>)}</nav></header>
-    <main><slot /></main>
+    <div class="app">
+    <header><nav aria-label="Main">{nav.map(([h, t, d]) => <a href={h} aria-current={Astro.url.pathname === h ? 'page' : undefined}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={d} /></svg><span>{t}</span></a>)}</nav></header>
+    <div class="page"><main><slot /></main>
     <footer><div class="wrap small mute">
       {checked && <p>Facts checked against the official docs on <time datetime={CHECKED}>16 December 2026</time>. <span id="stale" hidden><b>That is over 30 days ago, so check prices and limits before relying on them.</b></span></p>}
       <p>Independent learning project. Not made or endorsed by the companies shown. Icons are our own.</p>
-    </div></footer>
+    </div></footer></div></div>
     <script>
       const s = document.getElementById('stale'), t = document.querySelector('footer time');
       if (s && t && Date.now() - Date.parse(t.getAttribute('datetime')!) > 30 * 864e5) s.hidden = false;
@@ -28,7 +29,8 @@ const nav = [['/', 'Library'], ['/tools/modal/', 'Modal'], ['/tools/devin/', 'De
   </body>
 </html>
 <style>
-  header { position: sticky; top: 0; z-index: 20; background: #fffffff2; border-bottom: 1px solid var(--line); }
-  nav { display: flex; gap: clamp(14px, 3vw, 30px); overflow-x: auto; scrollbar-width: none; } nav a { flex: none; padding: 16px 0 14px; text-decoration: none; color: var(--mute); border-bottom: 2px solid transparent; } nav a[aria-current] { color: var(--ink); border-color: var(--ink); }
-  footer { border-top: 1px solid var(--line); padding: 36px 0 60px; margin-top: 110px; } footer div { display: grid; gap: 8px; }
+  .app { display: grid; grid-template-columns: 92px minmax(0, 1fr); max-width: 1440px; margin: clamp(0px, 2.4vw, 34px) auto; width: min(100%, calc(100% - clamp(0px, 4vw, 60px))); background: #fff; border-radius: 30px; box-shadow: 0 20px 60px #2b1f5c12; } .page { min-width: 0; overflow: clip; border-radius: 0 30px 30px 0; }
+  nav { position: sticky; top: 20px; display: grid; gap: 12px; padding: 24px 12px; } nav a { display: grid; justify-items: center; gap: 4px; padding: 11px 4px; border-radius: 18px; text-decoration: none; color: #6f697b; font-size: 14px; line-height: 1.1; font-weight: 600; } nav a:hover { background: var(--soft); } nav a[aria-current] { background: var(--lilac); color: #5b3fc4; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; margin-top: 70px; } footer div { display: grid; gap: 6px; }
+  @media (max-width: 760px) { .app { display: block; width: 100%; margin: 0; border-radius: 0; } .page { border-radius: 0; } header { position: fixed; inset: auto 0 0; z-index: 30; background: #fff; border-top: 1px solid var(--line); } nav { position: static; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); } nav a { padding: 7px 2px; border-radius: 14px; } footer { padding-bottom: 120px; } }
 </style>
