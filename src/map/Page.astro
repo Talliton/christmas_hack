@@ -1,20 +1,35 @@
 ---
 const layers = [
-  { name: 'Models' },
-  { name: 'Agents that do work', tool: 'Devin', href: '/tools/devin/', tone: 'devin' },
-  { name: 'Places where code runs', tool: 'Modal', href: '/tools/modal/', tone: 'modal' },
-  { name: 'Data and memory' },
-  { name: 'Checking and monitoring' },
+  { name: 'Models', purpose: 'Models turn inputs into outputs, such as an answer to a question or a label for an image.' },
+  {
+    name: 'Agents that do work',
+    purpose: 'Agents break goals into steps and use tools to act, such as editing a file or running a test.',
+    tool: 'Devin',
+    href: '/tools/devin/',
+    tone: 'devin',
+  },
+  {
+    name: 'Places where code runs',
+    purpose: 'These tools provide machines and software to run your code without relying on your own computer.',
+    tool: 'Modal',
+    href: '/tools/modal/',
+    tone: 'modal',
+  },
+  { name: 'Data and memory', purpose: 'These tools save information so a program can find and use it again later.' },
+  { name: 'Checking and monitoring', purpose: 'These tools help you test results and notice problems while a system is running.' },
 ];
 ---
 <h1>The map</h1>
 <p class="intro">Learn what Devin and Modal do, where they fit, and how they work together through simulations you can try without an account.</p>
 
 <h2>Five layers of AI tools</h2>
-<ol class="layers">
-  {layers.map(({ name, tool, href, tone }) => (
+<ol class="layers" role="list">
+  {layers.map(({ name, purpose, tool, href, tone }) => (
     <li class:list={['layer', tone]}>
-      <strong>{name}</strong>
+      <details>
+        <summary>{name}</summary>
+        <p>{purpose}</p>
+      </details>
       {tool ? <a class="tool" href={href}>{tool}</a> : <span class="coming">coming</span>}
     </li>
   ))}
@@ -42,6 +57,8 @@ const layers = [
   }
   .devin { background: var(--devin-soft); }
   .modal { background: var(--modal-soft); }
+  summary { padding: 8px 0; font-weight: 600; cursor: pointer; }
+  details p { margin: 4px 0 8px; }
   .tool, .coming { padding: 8px 12px; }
   .tool {
     border-radius: 999px;

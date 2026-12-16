@@ -14,7 +14,7 @@ const steps: Step[] = [
   {
     say: 'The Modal app sees the waiting session and starts an isolated sandbox for it.',
     source: integration,
-    states: { devin: 'session queued', queue: 'session picked up', modal: 'starting sandbox' },
+    states: { devin: 'waiting for workspace', queue: 'session claimed', modal: 'starting sandbox' },
     active: ['queue', 'modal'],
   },
   {
@@ -24,7 +24,7 @@ const steps: Step[] = [
     active: ['devin', 'modal'],
   },
   {
-    say: 'When the session ends, the Modal worker cleans up its sandbox.',
+    say: 'When the session ends, the Modal app shuts down its sandbox.',
     source: lifecycle,
     states: { devin: 'session ended', queue: 'no session waiting', modal: 'cleaning up' },
     active: ['modal'],
