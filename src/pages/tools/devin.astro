@@ -1,6 +1,62 @@
 ---
-// LOCKED route. Edit src/devin/Page.astro instead.
 import Base from '../../layouts/Base.astro';
-import Page from '../../devin/Page.astro';
+import ToolPage from '../../components/ToolPage.astro';
+import Term from '../../components/Term.astro';
+import DevinModel from '../../components/DevinModel';
+import { PromptLab, Quiz, Tutorial } from '../../components/Practice';
+import { doc } from '../../data/docs';
+import prompt from '../../../starters/devin-first-task/prompt.md?raw';
+const stack: [string, { t: string; s: string }[]][] = [
+  ['Ways in', [{ t: 'The website, app.devin.ai, is the main way in.', s: doc.dStart }, { t: 'There is also a <code>devin</code> command for your terminal, and a desktop app.', s: doc.dCli }, { t: 'Other programs can start sessions through its API.', s: doc.dApi }]],
+  ['Signing in', [{ t: 'Sign in on the website first. The terminal uses the same account.', s: doc.dCli }, { t: 'Programs sign in with an API key or token, never your password.', s: doc.dApi }]],
+  ['Connect your code', [{ t: 'Add your repository, then choose it when you start a session. That tells Devin where to work and where to send changes.', s: doc.dStart }]],
+  ['Settings worth knowing', [{ t: '<b>Ask</b> mode explores and plans without changing code. <b>Agent</b> mode does the work.', s: doc.dStart }, { t: '<b>Knowledge</b> holds rules Devin should remember, so you don’t repeat them.', s: doc.dPrompt }, { t: 'Type <code>@</code> to point at a file, repository or secret.', s: doc.dStart }]],
+  ['What it costs', [{ t: 'There is a Free plan. Pro is $20 a month, Max is $200, and Teams starts at $80.', s: doc.dBill }, { t: 'Plans include an amount of use. Paid plans can buy more.', s: doc.dBill }]],
+  ['Limits', [{ t: 'Aim for tasks that would take you three hours or less. Split anything bigger.', s: doc.dStart }, { t: 'It works best when success can be checked, for example by a test.', s: doc.dWhen }]],
+  ['When something goes wrong', [{ t: '<b>It did the wrong thing:</b> the task was probably vague. Say where, what and how to check.', s: doc.dPrompt }, { t: '<b>Your repository isn’t listed:</b> it has not been added to Devin yet.', s: doc.dStart }, { t: '<b>It keeps hitting usage limits:</b> the task may be too big. Split it.', s: doc.dWhen }]],
+  ['Look inside', [{ t: 'Read the pull request. It shows every line Devin changed.', s: doc.dStart }, { t: 'Session Insights gives you a timeline, feedback and a better prompt for next time.', s: doc.dStart }]],
+];
 ---
-<Base title="Devin"><Page /></Base>
+<Base title="Devin, explained by using it" checked>
+<ToolPage name="Devin" color="agents" summary="Devin is an AI software engineer. You give it a task, it works on its own computer, and you review what it made." stack={stack}
+  yes={['You can say exactly what done looks like.', 'The task would take a person up to three hours.', 'The result can be checked by a test, or by opening the page.', 'You have several small jobs that could run side by side.']}
+  no={['You don’t know what you want yet. Plan first, perhaps in Ask mode.', 'Nobody has time to review the result.', 'The job isn’t about code or software.']} other="Other coding agents include Claude Code and Codex.">
+  <DevinModel slot="model" client:load />
+  <div slot="how" class="how">
+    <p><b>You give it a task.</b> This is your <Term id="prompt">prompt</Term>. The clearer it is, the better the result.</p>
+    <p><b>It starts a <Term id="session">session</Term>.</b> Devin is an <Term id="ai-agent">AI agent</Term>, so it takes steps by itself rather than only giving advice.</p>
+    <p><b>It has its own computer.</b> There is a terminal, a code editor and a browser. It copies your <Term id="repository">repository</Term> there, so your laptop isn’t involved.</p>
+    <p><b>It checks its work.</b> It can run the app, click through it and run tests. Tell it which checks matter to you.</p>
+    <p><b>It sends a <Term id="pull-request">pull request</Term>.</b> Your main code only changes when someone merges it.</p>
+    <p><b>You stay in charge.</b> You can message it as it works, ask for fixes or throw the change away. You are responsible for what you merge.</p>
+    <p class="small">Sources: <a href={doc.dStart}>first session</a>, <a href={doc.dPrompt}>writing good tasks</a>, <a href={doc.dWhen}>when to use Devin</a></p>
+  </div>
+  <div slot="do" class="do">
+    <div><h3>Exercise: fix a vague task</h3><p>“Make the button better” gets a poor result. Add what Devin is missing.</p></div><PromptLab client:visible />
+    <div><h3>Tutorial: from first task to merged change</h3><p>Choose the right move at each step.</p></div>
+    <Tutorial client:visible color="agents" done="You took a task from an idea to a merged change, and checked it yourself." stages={[
+      { title: 'Pick code', task: 'Which repository should you use for your first try?', source: doc.dStart, moves: [{ text: 'A small practice one', ok: true, why: 'Mistakes are harmless, and it is quick to check.' }, { text: 'Your company’s main product', why: 'Learn on something where a mistake costs nothing.' }], shows: 'Repository: practice-site\nFiles: index.html, style.css, README.md' },
+      { title: 'Plan', task: 'You want ideas before any code changes.', source: doc.dStart, moves: [{ text: 'Use Agent mode', why: 'Agent mode starts changing code.' }, { text: 'Use Ask mode', ok: true, why: 'Ask mode reads your code and plans, but changes nothing.' }], shows: 'You: How would you add a dark mode button?\nDevin: One button in index.html, colours in style.css.' },
+      { title: 'Send it', task: 'Which task would you send?', source: doc.dPrompt, moves: [{ text: 'Add dark mode and make it nice', why: 'Nobody can check “nice”. Say what done looks like.' }, { text: 'Add a dark mode button to index.html. Keep text readable. Check both modes in the browser.', ok: true, why: 'It says where, what and how to check.' }], shows: 'Session started\nEditing index.html, style.css\nChecking both modes in the browser' },
+      { title: 'Review', task: 'A pull request arrives. What now?', source: doc.dStart, moves: [{ text: 'Merge it straight away', why: 'Read it first. You are responsible for what you merge.' }, { text: 'Read the changes and try the page', ok: true, why: 'You spot that the link colour is hard to read in dark mode.' }], shows: 'Files changed: 2\nButton works: yes\nLinks in dark mode: hard to read' },
+      { title: 'Fix', task: 'How do you get the links fixed?', source: doc.dStart, moves: [{ text: 'Comment: “Links are hard to read in dark mode. Make them lighter.”', ok: true, why: 'Devin updates the same pull request.' }, { text: 'Start a brand new task', why: 'You’d lose the work so far. A comment is enough.' }], shows: 'Pull request updated\nLinks in dark mode: easy to read\nYou: Merge' },
+    ]} />
+  </div>
+  <div slot="build" class="build">
+    <div><p>Have Devin add one feature to a practice repository, then review and merge it.</p><ul><li><b>Time:</b> about 15 minutes of your attention. Devin may take longer</li><li><b>You need:</b> a GitHub account and a Devin account</li><li><b>Cost:</b> it uses part of your plan’s included use</li></ul>
+    <ol><li>Make a new GitHub repository. Add <code>index.html</code> from <code>starters/devin-first-task</code>.</li><li>Connect that one repository to Devin.</li><li>Start a session in Agent mode and choose it.</li><li>Paste the task shown here.</li><li>Open the pull request and check each point.</li><li>Ask for a fix if one fails, then merge.</li></ol>
+    <details><summary>Hint 1</summary><p>If you can’t see your repository, check which ones Devin is allowed to use on GitHub.</p></details><details><summary>Hint 2</summary><p>Reading the changes is the point. Look for anything you didn’t ask for.</p></details></div>
+    <div><h3>The task to paste</h3><pre><code>{prompt}</code></pre><p class="small mute">We have not run this exact task yet.</p></div>
+  </div>
+  <Quiz slot="quiz" client:visible items={[
+    { q: 'When does your main code change?', right: 2, source: doc.dStart, a: [['As Devin types', 'It works on a copy, on its own computer.'], ['When the pull request opens', 'A pull request is only a proposal.'], ['When someone merges the pull request', 'Until then it is only a suggestion.']] },
+    { q: 'Which is the best task?', right: 1, source: doc.dPrompt, a: [['“Improve the website”', 'Improve what, and how would anyone know it worked?'], ['“On contact.html, show an error if the email is empty. Add a test.”', 'It gives a place, a result and a check.'], ['“Fix everything, quickly”', 'There is no clear finish.']] },
+    { q: 'You want a plan, but no code changes. What do you use?', right: 0, source: doc.dStart, a: [['Ask mode', 'It explores and plans without editing.'], ['Agent mode', 'That mode writes code and opens pull requests.'], ['A pull request', 'That comes after the code changes.']] },
+    { q: 'A task would take you two weeks. What should you do?', right: 1, source: doc.dWhen, a: [['Send it all at once', 'Very large tasks are harder to finish and check.'], ['Split it into small tasks, each with its own check', 'Focused sessions work better, and can run side by side.'], ['Write “be careful” in the task', 'That doesn’t make it smaller or clearer.']] },
+  ]} />
+</ToolPage></Base>
+<style>
+  .how { columns: 2; column-gap: 56px; font-size: 18px; } .how p { break-inside: avoid; padding-bottom: 22px; } .do { display: grid; gap: 26px; } .do > div { display: grid; gap: 8px; } .do h3 { font-size: 27px; } .do > div:not(:first-child) { margin-top: 44px; }
+  .build { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } .build > div { display: grid; gap: 16px; align-content: start; } .build ul, .build ol { margin: 0; padding-left: 22px; display: grid; gap: 9px; } .build pre { background: #161513; color: #f3f1ec; border-radius: 18px; padding: 20px; } details { border-top: 1px solid var(--line); padding-top: 12px; } summary { cursor: pointer; }
+  @media (max-width: 800px) { .how { columns: 1; } .build { grid-template-columns: 1fr; } }
+</style>

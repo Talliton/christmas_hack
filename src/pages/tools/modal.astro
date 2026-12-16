@@ -1,6 +1,62 @@
 ---
-// LOCKED route. Edit src/modal/Page.astro instead.
 import Base from '../../layouts/Base.astro';
-import Page from '../../modal/Page.astro';
+import ToolPage from '../../components/ToolPage.astro';
+import Term from '../../components/Term.astro';
+import ModalModel from '../../components/ModalModel';
+import { ColdStartLab, Quiz, Tutorial } from '../../components/Practice';
+import { doc } from '../../data/docs';
+import starter from '../../../starters/modal-first-function/finished.py?raw';
+const stack: [string, { t: string; s: string }[]][] = [
+  ['Ways in', [{ t: 'Write Python with the <code>modal</code> package. You can call it from JavaScript and Go too.', s: 'https://modal.com/docs/guide/intro' }, { t: 'Give a function a web address, so any program can call it.', s: doc.mWeb }]],
+  ['Signing in', [{ t: 'Run <code>modal setup</code>. It opens your browser to sign in.', s: doc.mStart }, { t: 'Check it worked with <code>modal token info</code>.', s: doc.mStart }]],
+  ['Passwords and keys', [{ t: 'Store them as a named Secret, then add <code>secrets=[modal.Secret.from_name("api-key")]</code>. Never paste keys into code.', s: doc.mFn }]],
+  ['Settings worth knowing', [{ t: '<code>min_containers</code> keeps some ready, even when nobody is calling.', s: doc.mCold }, { t: '<code>scaledown_window</code> sets how many seconds of recent demand Modal considers before stopping containers. Choose from 2 seconds to 60 minutes.', s: doc.mCold }, { t: '<code>timeout</code> sets how long one call may run.', s: doc.mTime }]],
+  ['What it costs', [{ t: 'The Starter plan has no monthly fee and includes $30 of credit each month. After that you pay for the compute you use.', s: doc.mPrice }, { t: 'A container that is waiting still costs money.', s: doc.mCold }]],
+  ['Limits', [{ t: 'One call stops after 5 minutes by default. You can set up to 24 hours.', s: doc.mTime }, { t: 'A web request must answer within 150 seconds. Longer jobs need to run in the background.', s: doc.mWebTime }, { t: 'A Sandbox closes after 5 minutes unless you set a longer time.', s: doc.mBox }]],
+  ['When something goes wrong', [{ t: '<b>The first call is slow:</b> that is a cold start. Try <code>min_containers=1</code>.', s: doc.mCold }, { t: '<b>The call was stopped:</b> it passed its time limit. Raise <code>timeout</code> or split the job.', s: doc.mTime }, { t: '<b>A package is missing:</b> add it to the image with <code>.pip_install("name")</code>.', s: 'https://modal.com/docs/examples/basic_web.md' }]],
+  ['Look inside', [{ t: 'Read what your code printed: <code>modal app logs my-first-app</code>', s: '' }, { t: 'See what is running: <code>modal container list</code>', s: '' }, { t: 'Open a terminal in the same kind of container: <code>modal shell first_app.py::square</code>', s: '' }]],
+];
 ---
-<Base title="Modal"><Page /></Base>
+<Base title="Modal, explained by using it" checked>
+<ToolPage name="Modal" color="compute" summary="Modal runs your Python in the cloud. It starts a computer when you need one and stops it when you don’t." stack={stack}
+  yes={['You have a Python job that needs more power than your laptop.', 'Work comes in bursts, with quiet spells between.', 'You need a GPU now and then, not all day.', 'You want to run code an AI wrote, sealed off from everything else.']}
+  no={['You only need a simple website. Use a website host.', 'Every call must be instant and you can’t pay to keep a container ready.', 'You don’t want any code at all.']} other="Other places to run code include Vercel and Cloudflare. They focus more on websites and small programs.">
+  <ModalModel slot="model" client:load />
+  <div slot="how" class="how">
+    <p><b>You write a function.</b> It is normal Python, with one extra line that tells Modal to run it. Functions belong to an App, which is like a folder for your project.</p>
+    <p><b>You choose what it needs.</b> An <Term id="image">image</Term> lists the packages. You can also ask for a <Term id="gpu">GPU</Term>, more memory or a <Term id="secret">secret</Term>.</p>
+    <p><b>Each call lands in a <Term id="container">container</Term>.</b> If one is ready, it is used again. If not, Modal starts one, and that wait is the <Term id="cold-start">cold start</Term>.</p>
+    <p><b>It grows and shrinks by itself.</b> More calls mean more containers. When calls stop, they stop too. This is what people mean by <Term id="serverless">serverless</Term>.</p>
+    <p><b>Nothing inside is kept.</b> A container’s files are lost when it stops. Save anything important to a <Term id="volume">volume</Term>.</p>
+    <p><b>You run it in one of two ways.</b> <code>modal run</code> tries it once. <code>modal deploy</code> keeps it online after you close your laptop.</p>
+    <p class="small">Sources: <a href={doc.mFn}>functions</a>, <a href={doc.mCold}>cold starts</a>, <a href={doc.mScale}>scaling</a>, <a href={doc.mWeb}>putting code online</a></p>
+  </div>
+  <div slot="do" class="do">
+    <div><h3>Exercise: stop the slow calls</h3><p>Four people call your function over 35 minutes. Change the settings to meet each goal.</p></div><ColdStartLab client:visible />
+    <div><h3>Tutorial: put your first function online</h3><p>Choose the right move at each step. You’ll see the real commands.</p></div>
+    <Tutorial client:visible color="compute" done="Your function is online, and you know where to look when it breaks." stages={[
+      { title: 'Install', task: 'You have Python. How do you get Modal?', source: doc.mStart, moves: [{ text: 'pip install modal', ok: true, why: 'This gives you the Python package and the modal command.' }, { text: 'modal install', why: 'The modal command doesn’t exist until you install it.' }], shows: '$ pip install modal\nInstalled' },
+      { title: 'Sign in', task: 'Connect your laptop to your account.', source: doc.mStart, moves: [{ text: 'Paste your password into the code', why: 'Never put passwords in code. Anyone who sees the file could use them.' }, { text: 'modal setup', ok: true, why: 'Your browser opens, you sign in, and a token is saved on your laptop.' }], shows: '$ modal setup\nBrowser opened. Signed in.' },
+      { title: 'Try it', task: 'Run your function once in the cloud.', source: doc.mStart, moves: [{ text: 'python first_app.py', why: 'That only runs the file on your laptop.' }, { text: 'modal run first_app.py', ok: true, why: 'Modal starts a container, runs it once and shows you the output.' }], shows: '$ modal run first_app.py\nStarting a container...\n49' },
+      { title: 'Put it online', task: 'Keep it available after you close your laptop.', source: doc.mWeb, moves: [{ text: 'modal deploy first_app.py', ok: true, why: 'It stays online, and Modal prints the web address.' }, { text: 'modal run first_app.py', why: 'That runs it once, then stops.' }], shows: '$ modal deploy first_app.py\nDeployed. Your link: https://...modal.run' },
+      { title: 'Look inside', task: 'A friend says it failed. Where do you look first?', source: '', moves: [{ text: 'Deploy it again and hope', why: 'You’d lose time without learning what broke.' }, { text: 'modal app logs first-function', ok: true, why: 'The logs show what your code printed, and any errors.' }], shows: '$ modal app logs first-function\nsquare(x="seven")\nError: x must be a whole number' },
+    ]} />
+  </div>
+  <div slot="build" class="build">
+    <div><p>Put a small function online that anyone can call through a link.</p><ul><li><b>Time:</b> about 15 minutes, once you have an account</li><li><b>You need:</b> Python 3.11 to 3.15 and a free Modal account</li><li><b>Cost:</b> it should use only a tiny part of the free monthly credit</li></ul>
+    <ol><li>Open <code>starters/modal-first-function</code> in this project.</li><li>Run <code>pip install modal</code>, then <code>modal setup</code>.</li><li>Finish the one missing line in <code>starter.py</code>.</li><li>Run <code>modal deploy starter.py</code> and copy your link.</li><li>Check it: <code>python check.py YOUR_LINK</code></li><li>Finished? Switch it off with <code>modal app stop first-function</code>.</li></ol>
+    <details><summary>Hint 1</summary><p>Squaring a number means multiplying it by itself.</p></details><details><summary>Hint 2</summary><p>Replace <code>None</code> with <code>x * x</code>.</p></details></div>
+    <div><h3>The finished version</h3><pre><code>{starter}</code></pre><p class="small mute">We have not deployed this ourselves yet.</p></div>
+  </div>
+  <Quiz slot="quiz" client:visible items={[
+    { q: 'Your function has not been called all night. What is running?', right: 0, source: doc.mScale, a: [['Nothing, unless you asked for one to stay ready', 'By default Modal scales to zero.'], ['One container, always', 'Only if you set min_containers to 1 or more.'], ['Your laptop', 'Once deployed, it does not need your laptop.']] },
+    { q: 'The first call takes ages and the rest are quick. Why?', right: 1, source: doc.mCold, a: [['The internet is slow', 'That would slow every call, not only the first.'], ['A cold start', 'The first call waited for a container to start.'], ['You ran out of credit', 'Then calls would fail, not speed up.']] },
+    { q: 'Your job takes 20 minutes and keeps being stopped. What would you change?', right: 2, source: doc.mTime, a: [['min_containers', 'That keeps containers ready. It doesn’t give a job more time.'], ['The app’s name', 'A name changes nothing about time.'], ['timeout', 'The default is 5 minutes, so raise it.']] },
+    { q: 'What would you tell a coding agent to get no cold starts?', right: 0, source: doc.mCold, a: [['“Set min_containers=1 on this function, and tell me the cost”', 'It names the setting and asks about the trade-off.'], ['“Make it faster”', 'Too vague. The agent has to guess what is slow.'], ['“Use a bigger GPU”', 'That may speed up the work, but not the wait to start.']] },
+  ]} />
+</ToolPage></Base>
+<style>
+  .how { columns: 2; column-gap: 56px; font-size: 18px; } .how p { break-inside: avoid; padding-bottom: 22px; } .do { display: grid; gap: 26px; } .do > div { display: grid; gap: 8px; } .do h3 { font-size: 27px; } .do > div:not(:first-child) { margin-top: 44px; }
+  .build { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } .build > div { display: grid; gap: 16px; align-content: start; } .build ul, .build ol { margin: 0; padding-left: 22px; display: grid; gap: 9px; } .build pre { background: #161513; color: #f3f1ec; border-radius: 18px; padding: 20px; } details { border-top: 1px solid var(--line); padding-top: 12px; } summary { cursor: pointer; }
+  @media (max-width: 800px) { .how { columns: 1; } .build { grid-template-columns: 1fr; } }
+</style>

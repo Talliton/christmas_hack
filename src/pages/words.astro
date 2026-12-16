@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { words } from '../data/words';
+---
+<Base title="AI words explained"><div class="wrap top"><h1>Words, in plain English</h1><p>You can also press any dotted word on the site to see its meaning.</p></div>
+<dl class="wrap">{Object.entries(words).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([id, [n, t]]) => <div id={id}><dt>{n}</dt><dd>{t}</dd></div>)}</dl></Base>
+<style>
+  .top { padding-block: clamp(40px, 7vw, 84px) 40px; display: grid; gap: 16px; } dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; margin: 0 auto; } dl div { border-top: 1px solid var(--line); padding: 20px 10px 26px; scroll-margin-top: 80px; } dl div:target { background: #fff3c9; } dt { font-size: 23px; letter-spacing: -.02em; margin-bottom: 6px; } dd { margin: 0; color: #45413b; }
+  @media (max-width: 700px) { dl { grid-template-columns: 1fr; } }
+</style>
