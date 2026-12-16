@@ -1,4 +1,4 @@
-# PLAN.md: a playable map of AI tools
+# AGENTS.md: a playable map of AI tools
 
 This file is the single source of truth for coding agents building this project. Part 1 says what we are building and why. Part 2 says how to build it, task by task. Read all of Part 1 before your first task: most judgement calls in Part 2 are settled by it.
 
@@ -67,6 +67,21 @@ Every tool page offers five depths the reader chooses between: 30 seconds (defin
 | Tutorial | One real task, start to finish, with no account | Run step by step inside the playable model, showing the real commands, prompts and outputs from the docs; then a replay. Labelled "run by us on [date]" if we ran the same steps on a real account, or "derived from docs, not run". |
 | Exercise | Practice inside the model | A goal and a check, no account needed |
 | Build | One small real thing, on the reader's own account | Brief, prerequisites (accounts and plan), cost note, starter files, hints one at a time, a check script the reader runs, a "what you built" page showing their own result |
+
+## The four learning layers
+
+Every tool is taught through four layers. The reader moves down them: understand, do, verify, inspect. Do not confuse these with the map's layers, which are categories of tools.
+
+1. **Teaching.** The written content: what the tool is, how it works, the words it uses.
+2. **Execution.** The reader runs the real thing: commands, SDK calls, deployed code.
+3. **Provider UI.** The reader verifies the result where the vendor shows it: the Modal dashboard, the pull request on GitHub. Layer 3 is what the vendor chooses to show you.
+4. **Technical interface.** The reader inspects the machine directly: consoles, logs, shells into a sandbox, raw API responses. Layer 4 is what the machine will tell you if you ask it directly: uglier than the dashboard, but complete. For a tool with no sandbox, layer 4 is whatever its lowest-level observable interface is: a SQL console, raw JSON, a log stream.
+
+Layer 4 per tool is its inspection inventory, listed on the tool page. Modal: logs (`modal logs`), `modal shell` (a terminal inside the container), container and function-call inspection, and the `Sandbox` primitive that Devin Outposts run on. Devin: the machine view inside a session (shell, editor, browser), session logs and the API.
+
+**The playable model simulates layers 2 to 4.** A model can show the call being made, a miniature dashboard panel, and a console pane streaming what the tool would print, so the reader rehearses the full "I did a thing, the dashboard changed, the console shows why" rhythm with no account. Layer 1 is the page around it.
+
+Tutorial and build checks live at layers 3 and 4 wherever possible: not "did the command exit zero" but "can you see the app on the dashboard" and "can you find the log line". In the tutorial these are the model's simulated dashboard and console; in the build they are the reader's real dashboard and logs.
 
 ## Practice and build
 
@@ -163,7 +178,7 @@ Not for agents: these need judgement, money or accounts. Each is a gate in the t
 ## Repository layout
 
 ```text
-PLAN.md                                 this file
+AGENTS.md                                 this file
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs, one markdown file per page
 facts/<tool>.yaml                       fact sheets: claims, each with a snapshot URL
 content/
@@ -221,7 +236,7 @@ The build must fail when a page lacks a required field, links to a slug that doe
 | Page type | Required fields |
 | --- | --- |
 | Every page | title, slug, summary (one plain sentence, at most 25 words), lastChecked, status (draft or verified). Sources are derived from cited claims. |
-| Tool | layer, model, useWhen (3 items), avoidWhen (1 to 3), concepts, alternatives, partners, howItWorks (section), inYourStack (with subsections: waysIn, auth, setup, configuration, integrations, pricing, limits, errors, operation), quiz (about 6 multiple-choice questions, at least one per depth area and one practical "what would you type or ask"; each with the correct answer, a one-line explanation, a source, and the page section it links back to) |
+| Tool | layer, model, useWhen (3 items), avoidWhen (1 to 3), concepts, alternatives, partners, howItWorks (section), inYourStack (with subsections: waysIn, auth, setup, configuration, integrations, pricing, limits, errors, operation), quiz (about 6 multiple-choice questions, at least one per depth area and one practical "what would you type or ask"; each with the correct answer, a one-line explanation, a source, and the page section it links back to), inspection (the layer-4 inventory: consoles, logs, shells, raw responses) |
 | Concept | shortDefinition (at most 2 sentences, shown in hover cards), analogy (optional, labelled as one), model (optional; rendered as the concept's diagram) |
 | Setup | goal (also the title), tools (2 or more), model (a joined description) |
 | Tutorial | tool, model, runStatus (run or derived), runDate when run, steps (instruction, agentPrompt or command, expected output, check on the model's state) |
@@ -289,7 +304,7 @@ The phase 0 hand-built players (T04, T05b) and the engine player (T07) expose th
 
 | ID | Task | Depends on | Done when |
 | --- | --- | --- | --- |
-| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | H1 | CI runs `pnpm check` green; an empty home page builds |
+| T01 | Repository skeleton: stack, `pnpm check`, CI, this AGENTS.md at the root | H1 | CI runs `pnpm check` green; an empty home page builds |
 | T02 | Ingest script for both docs sources into a dated snapshot (format in "Docs snapshots"); diff script | T01, H3 | Snapshot committed; every page has its own file and URL; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet (`facts/modal.yaml`) | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every source URL is in the snapshot index; H4 done |
 | T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; follows the player test contract; a Playwright test clicks through it by test id and by keyboard |
