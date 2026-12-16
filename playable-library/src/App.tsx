@@ -47,12 +47,12 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#09090B]">
       {/* Minimal Museum-Grade Sticky Navigation */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-[#FAFAFA]/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate({ view: 'landscape' })}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-2.5 cursor-pointer group shrink-0"
           >
             <div className="w-8 h-8 rounded-xl bg-zinc-950 text-white flex items-center justify-center shadow-xs group-hover:scale-[1.03] transition-transform">
               <svg
@@ -69,7 +69,7 @@ export default function App() {
                 <path d="M8.5 7h7M7.8 9l3.1 6M16.2 9l-3.1 6" />
               </svg>
             </div>
-            <div className="text-left leading-none">
+            <div className="hidden sm:block text-left leading-none">
               <span className="block text-sm font-semibold tracking-tight text-zinc-950">
                 Stackroom
               </span>
@@ -80,11 +80,11 @@ export default function App() {
           </button>
 
           {/* Center Nav */}
-          <nav className="flex items-center gap-1 rounded-full bg-white border border-zinc-200/90 p-1 shadow-tactile">
+          <nav className="flex items-center gap-0.5 sm:gap-1 rounded-full bg-white border border-zinc-200/90 p-1 shadow-tactile overflow-x-auto max-w-full">
             <button
               type="button"
               onClick={() => navigate({ view: 'landscape' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 !glossaryJump && (route.view === 'landscape' || route.view === 'tool')
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
@@ -96,7 +96,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate({ view: 'stacks' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 !glossaryJump && route.view === 'stacks'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
@@ -108,7 +108,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate({ view: 'setups' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 !glossaryJump && route.view === 'setups'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
@@ -120,7 +120,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate({ view: 'vocabulary' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 glossaryJump || route.view === 'vocabulary'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
