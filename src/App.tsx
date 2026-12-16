@@ -51,6 +51,7 @@ export default function App() {
           {/* Brand Wordmark */}
           <button
             type="button"
+            aria-label="Stackroom home"
             onClick={() => navigate({ view: 'landscape' })}
             className="flex items-center gap-2.5 cursor-pointer group shrink-0"
           >
