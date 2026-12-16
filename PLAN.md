@@ -61,7 +61,7 @@ Every tool page offers five depths the reader chooses between: 30 seconds (defin
 | Page | Job | Contents |
 | --- | --- | --- |
 | Map (home) | Orientation | Layers, every tool placed. Click a layer to learn what that kind of tool is for; click a tool to open its page. |
-| Tool | What it is, how it works, how to use it in your stack | One plain sentence; the playable model; how it works in detail (parts, what happens per call or task, where state lives); in your stack (ways in, authentication, setup, configuration, integrations, pricing model, limits, common errors, day-to-day operation); when you would and would not use it; position on the map, alternatives, partners; concepts it relies on; sources and last-checked date |
+| Tool | What it is, how it works, how to use it in your stack | One plain sentence; the playable model; how it works in detail (parts, what happens per call or task, where state lives); in your stack (ways in, authentication, setup, configuration, integrations, pricing model, limits, common errors, day-to-day operation); when you would and would not use it; position on the map, alternatives, partners; concepts it relies on; a closing "Check your understanding" quiz; sources and last-checked date |
 | Concept | One idea, explained once | Plain definition, one small diagram, where it appears. Shown as a hover card wherever the word appears. Full page only when two or more pages use it. |
 | Setup | How tools combine to reach a goal | Named by the goal, not the tools. Combined model showing which tool does which part; sequence of events; setup steps from both vendors' docs |
 | Tutorial | One real task, start to finish | Guided run on the model, then the real thing built on official docs, then a replay. Labelled "run by us on [date]" or "derived from docs, not run". |
@@ -91,6 +91,7 @@ Two tools, Devin and Modal. They sit in different layers (an agent, and a place 
 4. Tutorials: a first Devin task to a merged pull request; a first function deployed on Modal
 5. Exercises (2 or 3 per tool) and one build per tool
 6. 17 concepts: AI agent, session, sandbox, container, image, serverless, cold start, volume, secret, control plane and data plane, queue, repository, pull request, GPU, fine-tuning, API, CLI
+7. A "Check your understanding" quiz at the end of each tool page
 
 ## Phases
 
@@ -177,7 +178,7 @@ The build must fail when a page lacks a required field or links to a slug that d
 | Page type | Required fields |
 | --- | --- |
 | Every page | title, slug, summary (one plain sentence, at most 25 words), sources (url, title, snapshot date), lastChecked, status (draft or verified) |
-| Tool | layer, model, useWhen (3 items), avoidWhen (1 to 3), concepts, alternatives, partners, howItWorks (section), inYourStack (with subsections: waysIn, auth, setup, configuration, integrations, pricing, limits, errors, operation) |
+| Tool | layer, model, useWhen (3 items), avoidWhen (1 to 3), concepts, alternatives, partners, howItWorks (section), inYourStack (with subsections: waysIn, auth, setup, configuration, integrations, pricing, limits, errors, operation), quiz (about 6 multiple-choice questions, at least one per depth area and one practical "what would you type or ask"; each with the correct answer, a one-line explanation, a source, and the page section it links back to) |
 | Concept | shortDefinition (at most 2 sentences, shown in hover cards), analogy (optional, labelled as one), model (optional) |
 | Setup | goal (also the title), tools (2 or more), model (a joined description) |
 | Tutorial | tool, runStatus (run or derived), runDate when run, prerequisites, steps (instruction, agentPrompt or command, check) |
@@ -215,7 +216,7 @@ A setup's model lists the tool models it joins and a `links` map saying which ac
 | T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
 | T02 | Ingest script for both docs sources into a dated snapshot; diff script | T01 | Snapshot committed; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet: claims for the tool page, each with a snapshot URL | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every claim's URL exists in the snapshot; a human has reviewed it |
-| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows, including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
+| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
 | T05a | Devin fact sheet, as T03 | T02 | Same as T03, for Devin |
 | T05b | Devin tool page with a hand-built model, as T04 | T05a | Same as T04; the model plays task, plan, work in its machine, pull request |
 | T06 | Zod schemas for all page types and the model format | T01, go decision | Fixture pages with a missing field or a broken slug fail the build |
@@ -231,6 +232,7 @@ A setup's model lists the tool models it joins and a `links` map saying which ac
 | T16 | Search and the site's own llms.txt | T10 | Search finds every page by title; llms.txt lists every page |
 | T17 | Write the 17 version 0 concepts | T03, T05a, T09 | Each has a sourced short definition and a hover card; full pages exist only where the two-use rule applies; no concept link on the site is broken |
 | T18 | Weekly monitoring: ingest, diff, open an issue listing pages whose sources changed | T02 | A test with a changed fixture snapshot opens the right issue |
+| T19 | "Check your understanding" quiz component; quizzes for the Modal and Devin pages | T08, T10 | Each quiz checks answers in the browser with no account; a wrong answer shows its explanation and links to its page section; every question cites the snapshot; a Playwright test passes with the correct answers and shows explanations for wrong ones |
 
 T01 to T05b are phase 0. T06 onward starts only after a human records a go decision.
 
