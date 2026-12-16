@@ -1,4 +1,4 @@
-# AGENTS.md: a playable map of AI tools
+# PLAN.md: a playable map of AI tools
 
 Rules for coding agents building this project: a wiki that teaches newcomers AI tools through playable models, a map of the field, official docs and small builds.
 
