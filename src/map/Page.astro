@@ -1,5 +1,52 @@
 ---
-// Owned by P3. Replace this placeholder.
+const layers = [
+  { name: 'Models' },
+  { name: 'Agents that do work', tool: 'Devin', href: '/tools/devin/', tone: 'devin' },
+  { name: 'Places where code runs', tool: 'Modal', href: '/tools/modal/', tone: 'modal' },
+  { name: 'Data and memory' },
+  { name: 'Checking and monitoring' },
+];
 ---
 <h1>The map</h1>
-<p>P3 is building this page.</p>
+<p class="intro">Learn what Devin and Modal do, where they fit, and how they work together through simulations you can try without an account.</p>
+
+<h2>Five layers of AI tools</h2>
+<ol class="layers">
+  {layers.map(({ name, tool, href, tone }) => (
+    <li class:list={['layer', tone]}>
+      <strong>{name}</strong>
+      {tool ? <a class="tool" href={href}>{tool}</a> : <span class="coming">coming</span>}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .intro { font-size: 22px; line-height: 1.45; }
+  .layers {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .layer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    max-width: none;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--soft);
+  }
+  .devin { background: var(--devin-soft); }
+  .modal { background: var(--modal-soft); }
+  .tool, .coming { padding: 8px 12px; }
+  .tool {
+    border-radius: 999px;
+    background: var(--bg);
+    font-weight: 600;
+  }
+  .coming { color: var(--muted); }
+</style>
