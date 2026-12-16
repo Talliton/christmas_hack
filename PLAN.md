@@ -1,4 +1,4 @@
-# AGENTS.md: a playable map of AI tools
+# PLAN.md: a playable map of AI tools
 
 This file is the single source of truth for coding agents building this project. Part 1 says what we are building and why. Part 2 says how to build it, task by task. Read all of Part 1 before your first task: most judgement calls in Part 2 are settled by it.
 
@@ -130,6 +130,8 @@ Four failures matter more than any feature:
 - **A stale page.** Every page shows when it was last checked. A page past 30 days says so.
 - **A build that fails for reasons unrelated to the tool.** Starter files, stated costs, a check at each step.
 
+**Look and feel.** The UI is very clean and simple, with [ElevenLabs](https://elevenlabs.io) as the visual inspiration: generous white space, a restrained palette, clear type, and nothing on screen that does not help the reader understand. The playable model follows the same style.
+
 Every page also meets a baseline: the playable model works by keyboard and with a screen reader (each step's text is announced); it respects reduced motion; it works on a 360-pixel-wide phone screen; and every step's text is also in the static HTML, so the page reads without JavaScript and search can index it.
 
 ---
@@ -167,7 +169,7 @@ Not for agents: these need judgement, money or accounts. Each is a gate in the t
 | Interactive parts | React islands, TypeScript in strict mode; step text also rendered to static HTML |
 | Diagrams and models | SVG drawn by React from description files; no canvas, no image files |
 | Schemas | Zod, shared by content collections and the engine |
-| Styles | CSS variables from one design-token file; no UI framework |
+| Styles | CSS variables from one design-token file; no UI framework; clean and simple, see "Look and feel" |
 | Search | Pagefind, built at build time |
 | Tests | Vitest for units, Playwright for pages and players, axe checks in Playwright |
 | Tooling | pnpm, Node LTS pinned in `.nvmrc`, GitHub Actions running `pnpm check` on every pull request and uploading the built site and Playwright traces as artifacts |
@@ -178,9 +180,12 @@ Not for agents: these need judgement, money or accounts. Each is a gate in the t
 ## Repository layout
 
 ```text
-AGENTS.md                                 this file
+PLAN.md                                 this file
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs, one markdown file per page
 facts/<tool>.yaml                       fact sheets: claims, each with a snapshot URL
+||||||| 3942826:PLAN.md
+PLAN.md                               this file
+docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs as markdown
 content/
   map.yaml                              layers of the map
   tools/ concepts/ setups/ tutorials/ exercises/ builds/   one .mdx per page
@@ -304,10 +309,15 @@ The phase 0 hand-built players (T04, T05b) and the engine player (T07) expose th
 
 | ID | Task | Depends on | Done when |
 | --- | --- | --- | --- |
-| T01 | Repository skeleton: stack, `pnpm check`, CI, this AGENTS.md at the root | H1 | CI runs `pnpm check` green; an empty home page builds |
+| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | H1 | CI runs `pnpm check` green; an empty home page builds |
 | T02 | Ingest script for both docs sources into a dated snapshot (format in "Docs snapshots"); diff script | T01, H3 | Snapshot committed; every page has its own file and URL; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet (`facts/modal.yaml`) | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every source URL is in the snapshot index; H4 done |
 | T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; follows the player test contract; a Playwright test clicks through it by test id and by keyboard |
+||||||| 3942826:PLAN.md
+| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
+| T02 | Ingest script for both docs sources into a dated snapshot; diff script | T01 | Snapshot committed; a rerun makes a new dated folder; diff lists changed pages |
+| T03 | Modal fact sheet: claims for the tool page, each with a snapshot URL | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every claim's URL exists in the snapshot; a human has reviewed it |
+| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
 | T05a | Devin fact sheet, as T03 | T02 | Same as T03, for Devin |
 | T05b | Devin tool page with a hand-built model, as T04 | T05a | Same as T04; the model plays task, plan, work in its machine, pull request |
 | T06 | Zod schemas for all page types, fact sheets and the model format | T01, H5 go | Fixture pages with a missing field, a broken slug or an unknown claim id fail the build |
