@@ -10,8 +10,6 @@ Version: 16 Dec 2026.
 2. [docs/SPEC.md](docs/SPEC.md): formats for snapshots, fact sheets, content schemas and models.
 3. This file: how to work, the stack, and the task list.
 
-This file is kept under 16 KB so agent tools that truncate long rule files still load all of it.
-
 ## How to work
 
 1. One task per session, one pull request per task, taken from the task table in order. Do not start a task until every task it depends on is merged and every human gate it depends on is recorded.
@@ -54,7 +52,7 @@ Not for agents: these need judgement, money or accounts. Each is a gate in the t
 ## Repository layout
 
 ```text
-AGENTS.md                               this file
+PLAN.md                                 this file
 docs/PRODUCT.md, docs/SPEC.md           product and formats
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs, one markdown file per page
 facts/<tool>.yaml                       fact sheets: claims, each with a snapshot URL

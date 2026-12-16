@@ -1,6 +1,6 @@
 # The product: a playable map of AI tools
 
-What we are building and why. Agents: read all of this before your first task; most judgement calls in [AGENTS.md](../AGENTS.md) and [SPEC.md](SPEC.md) are settled here.
+What we are building and why. Agents: read all of this before your first task; most judgement calls in [PLAN.md](../PLAN.md) and [SPEC.md](SPEC.md) are settled here.
 
 ## What we are building
 

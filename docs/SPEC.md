@@ -1,6 +1,6 @@
 # Spec: formats the build relies on
 
-Data formats for snapshots, fact sheets, content and models. Changing anything here needs its own task (see [AGENTS.md](../AGENTS.md)).
+Data formats for snapshots, fact sheets, content and models. Changing anything here needs its own task (see [PLAN.md](../PLAN.md)).
 
 ## Docs snapshots
 
