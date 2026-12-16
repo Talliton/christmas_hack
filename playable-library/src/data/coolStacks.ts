@@ -156,7 +156,7 @@ export const COOL_STACKS: CoolStack[] = [
   },
   {
     id: 'smart-knowledge',
-    name: 'The Hallucination-Free Knowledge Stack',
+    name: 'The Grounded Knowledge Stack',
     badge: 'Best for chatbots',
     tagline: 'Turn messy company handbooks into an accurate assistant you can actually trust.',
     bestFor: 'Customer support bots, internal company Q&A, and research assistants',
