@@ -13,21 +13,32 @@ type Route =
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ view: 'landscape' });
-  const [returnRoute, setReturnRoute] = useState<Route | null>(null);
+  const [glossaryJump, setGlossaryJump] = useState<{
+    termId: string;
+    scrollY: number;
+  } | null>(null);
 
   const navigate = (next: Route) => {
-    if (next.view !== 'vocabulary') {
-      setReturnRoute(null);
-    }
+    setGlossaryJump(null);
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openGlossaryTerm = (termId: string) => {
-    if (route.view !== 'vocabulary') {
-      setReturnRoute(route);
+    if (route.view === 'vocabulary') {
+      setRoute({ view: 'vocabulary', termId });
+      return;
     }
-    setRoute({ view: 'vocabulary', termId });
+    setGlossaryJump({ termId, scrollY: window.scrollY });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const closeGlossaryJump = () => {
+    const savedY = glossaryJump?.scrollY ?? 0;
+    setGlossaryJump(null);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+    });
   };
 
   return (
@@ -132,44 +143,42 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {route.view === 'landscape' && (
-          <LandscapeMap
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-            onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
-            onOpenGlossary={openGlossaryTerm}
-          />
-        )}
+        <div className={glossaryJump ? 'hidden' : undefined}>
+          {route.view === 'landscape' && (
+            <LandscapeMap
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'tool' && (
-          <ToolDetailPage
-            toolId={route.toolId}
-            onBack={() => navigate({ view: 'landscape' })}
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-            onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
-            onOpenGlossary={openGlossaryTerm}
-          />
-        )}
+          {route.view === 'tool' && (
+            <ToolDetailPage
+              toolId={route.toolId}
+              onBack={() => navigate({ view: 'landscape' })}
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'setups' && (
-          <SetupsPage
-            initialSetupId={route.setupId}
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-            onOpenGlossary={openGlossaryTerm}
-          />
-        )}
+          {route.view === 'setups' && (
+            <SetupsPage
+              initialSetupId={route.setupId}
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'vocabulary' && (
+          {route.view === 'vocabulary' && (
+            <VocabularyPage highlightId={route.termId} />
+          )}
+        </div>
+
+        {glossaryJump && (
           <VocabularyPage
-            highlightId={route.termId}
-            onBack={
-              returnRoute
-                ? () => {
-                    const prev = returnRoute;
-                    setReturnRoute(null);
-                    setRoute(prev);
-                  }
-                : undefined
-            }
+            highlightId={glossaryJump.termId}
+            onBack={closeGlossaryJump}
           />
         )}
       </main>

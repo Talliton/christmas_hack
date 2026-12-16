@@ -276,30 +276,31 @@ export const ShortDemoPlayer: React.FC<ShortDemoPlayerProps> = ({
         </div>
 
         {/* 16:9 Cinema Stage */}
-        <div
-          onClick={() => setIsPlaying((p) => !p)}
-          className="relative px-5 sm:px-10 py-10 sm:py-12 min-h-[290px] sm:min-h-[330px] flex flex-col items-center justify-center cursor-pointer select-none bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_60%)]"
-        >
-          {/* Animated Scene Card */}
-          <SceneVisual scene={currentScene} toolId={demo.toolId} />
+        <div className="relative px-5 sm:px-10 py-10 sm:py-12 min-h-[290px] sm:min-h-[330px] flex flex-col items-center justify-center select-none bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_60%)]">
+          {/* Clickable Visual Frame + Pause Overlay (caption stays clickable below) */}
+          <div
+            onClick={() => setIsPlaying((p) => !p)}
+            className="relative w-full max-w-xl mx-auto cursor-pointer"
+          >
+            <SceneVisual scene={currentScene} toolId={demo.toolId} />
 
-          {/* Cinema Caption Bar */}
-          <p className="mt-6 max-w-2xl text-center text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">
+            {!isPlaying && (
+              <div className="absolute inset-0 rounded-2xl bg-black/35 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-2xl">
+                  <Play className="w-7 h-7 fill-current ml-0.5" />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Cinema Caption Bar (always above overlay so glossary links work while paused) */}
+          <p className="relative z-20 mt-6 max-w-2xl text-center text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">
             <LinkedText
               text={currentScene.caption}
               onOpenGlossary={onOpenGlossary}
               dark
             />
           </p>
-
-          {/* Paused Overlay Indicator */}
-          {!isPlaying && (
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-              <div className="w-16 h-16 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-2xl">
-                <Play className="w-7 h-7 fill-current ml-0.5" />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Video Player Controls & Chapter Scrubber */}

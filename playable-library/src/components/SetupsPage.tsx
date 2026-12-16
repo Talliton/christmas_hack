@@ -118,25 +118,27 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
             {setup.divisionOfLabor.map((part) => {
               const t = TOOL_MAP[part.toolId];
               return (
-                <button
+                <div
                   key={part.toolId}
-                  type="button"
-                  onClick={() => onSelectTool(part.toolId)}
-                  className="group text-left rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 hover:bg-white hover:border-zinc-400 transition-all cursor-pointer"
+                  className="group text-left rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 hover:bg-white hover:border-zinc-400 transition-all"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTool(part.toolId)}
+                    className="w-full flex items-center justify-between gap-2 mb-2 cursor-pointer text-left"
+                  >
                     <div className="flex items-center gap-2">
                       <ToolIcon toolId={part.toolId} className="w-4 h-4 text-zinc-900" />
-                      <span className="text-sm font-semibold text-zinc-950">
+                      <span className="text-sm font-semibold text-zinc-950 group-hover:underline">
                         {t?.name ?? part.toolId}
                       </span>
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all" />
-                  </div>
+                  </button>
                   <p className="text-xs text-zinc-600 leading-relaxed">
                     <LinkedText text={part.role} onOpenGlossary={onOpenGlossary} />
                   </p>
-                </button>
+                </div>
               );
             })}
           </div>
