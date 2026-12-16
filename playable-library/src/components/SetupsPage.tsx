@@ -5,15 +5,18 @@ import { TOOL_MAP } from '../data/landscape';
 import { SIMULATIONS } from '../data/simulations';
 import { ToolIcon } from './ToolIcon';
 import { PlayableModel } from './PlayableModel';
+import { LinkedText } from './LinkedText';
 
 interface SetupsPageProps {
   initialSetupId?: string | null;
   onSelectTool: (toolId: string) => void;
+  onOpenGlossary?: (termId: string) => void;
 }
 
 export const SetupsPage: React.FC<SetupsPageProps> = ({
   initialSetupId,
   onSelectTool,
+  onOpenGlossary,
 }) => {
   const [selectedId, setSelectedId] = useState<string>(
     initialSetupId && STACKED_SETUPS.some((s) => s.id === initialSetupId)
@@ -104,7 +107,7 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
           </div>
           <h2 className="font-editorial text-3xl text-zinc-950 mb-2">{setup.title}</h2>
           <p className="text-sm sm:text-base text-zinc-600 leading-relaxed mb-6">
-            {setup.goal}
+            <LinkedText text={setup.goal} onOpenGlossary={onOpenGlossary} />
           </p>
 
           {/* Division of Labor */}
@@ -115,23 +118,27 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
             {setup.divisionOfLabor.map((part) => {
               const t = TOOL_MAP[part.toolId];
               return (
-                <button
+                <div
                   key={part.toolId}
-                  type="button"
-                  onClick={() => onSelectTool(part.toolId)}
-                  className="group text-left rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 hover:bg-white hover:border-zinc-400 transition-all cursor-pointer"
+                  className="group text-left rounded-2xl bg-zinc-50 border border-zinc-200/70 p-4 hover:bg-white hover:border-zinc-400 transition-all"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTool(part.toolId)}
+                    className="w-full flex items-center justify-between gap-2 mb-2 cursor-pointer text-left"
+                  >
                     <div className="flex items-center gap-2">
                       <ToolIcon toolId={part.toolId} className="w-4 h-4 text-zinc-900" />
-                      <span className="text-sm font-semibold text-zinc-950">
+                      <span className="text-sm font-semibold text-zinc-950 group-hover:underline">
                         {t?.name ?? part.toolId}
                       </span>
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all" />
-                  </div>
-                  <p className="text-xs text-zinc-600 leading-relaxed">{part.role}</p>
-                </button>
+                  </button>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    <LinkedText text={part.role} onOpenGlossary={onOpenGlossary} />
+                  </p>
+                </div>
               );
             })}
           </div>
@@ -139,7 +146,10 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
 
         {/* Combined Playable Simulation if available */}
         {setup.hasCombinedSim && setup.simKey && SIMULATIONS[setup.simKey] && (
-          <PlayableModel simulation={SIMULATIONS[setup.simKey]} />
+          <PlayableModel
+            simulation={SIMULATIONS[setup.simKey]}
+            onOpenGlossary={onOpenGlossary}
+          />
         )}
 
         {/* Steps in Order */}
@@ -168,7 +178,7 @@ export const SetupsPage: React.FC<SetupsPageProps> = ({
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      {step.detail}
+                      <LinkedText text={step.detail} onOpenGlossary={onOpenGlossary} />
                     </p>
                   </div>
                 </div>

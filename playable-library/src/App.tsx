@@ -1,34 +1,58 @@
 import React, { useState } from 'react';
-import { Map, Layers, BookOpen, Play } from 'lucide-react';
+import { Map, Layers, BookOpen, Play, Sparkles } from 'lucide-react';
 import { LandscapeMap } from './components/LandscapeMap';
 import { ToolDetailPage } from './components/ToolDetailPage';
+import { CoolStacksPage } from './components/CoolStacksPage';
 import { SetupsPage } from './components/SetupsPage';
 import { VocabularyPage } from './components/VocabularyPage';
 
 type Route =
   | { view: 'landscape' }
   | { view: 'tool'; toolId: string }
+  | { view: 'stacks' }
   | { view: 'setups'; setupId?: string | null }
   | { view: 'vocabulary'; termId?: string | null };
 
 export default function App() {
   const [route, setRoute] = useState<Route>({ view: 'landscape' });
+  const [glossaryJump, setGlossaryJump] = useState<{
+    termId: string;
+    scrollY: number;
+  } | null>(null);
 
   const navigate = (next: Route) => {
+    setGlossaryJump(null);
     setRoute(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openGlossaryTerm = (termId: string) => {
+    if (route.view === 'vocabulary') {
+      setRoute({ view: 'vocabulary', termId });
+      return;
+    }
+    setGlossaryJump({ termId, scrollY: window.scrollY });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const closeGlossaryJump = () => {
+    const savedY = glossaryJump?.scrollY ?? 0;
+    setGlossaryJump(null);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+    });
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#09090B]">
       {/* Minimal Museum-Grade Sticky Navigation */}
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-[#FAFAFA]/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigate({ view: 'landscape' })}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            className="flex items-center gap-2.5 cursor-pointer group shrink-0"
           >
             <div className="w-8 h-8 rounded-xl bg-zinc-950 text-white flex items-center justify-center shadow-xs group-hover:scale-[1.03] transition-transform">
               <svg
@@ -45,7 +69,7 @@ export default function App() {
                 <path d="M8.5 7h7M7.8 9l3.1 6M16.2 9l-3.1 6" />
               </svg>
             </div>
-            <div className="text-left leading-none">
+            <div className="hidden sm:block text-left leading-none">
               <span className="block text-sm font-semibold tracking-tight text-zinc-950">
                 Stackroom
               </span>
@@ -56,12 +80,12 @@ export default function App() {
           </button>
 
           {/* Center Nav */}
-          <nav className="flex items-center gap-1 rounded-full bg-white border border-zinc-200/90 p-1 shadow-tactile">
+          <nav className="flex items-center gap-0.5 sm:gap-1 rounded-full bg-white border border-zinc-200/90 p-1 shadow-tactile overflow-x-auto max-w-full">
             <button
               type="button"
               onClick={() => navigate({ view: 'landscape' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'landscape' || route.view === 'tool'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                !glossaryJump && (route.view === 'landscape' || route.view === 'tool')
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -71,9 +95,21 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigate({ view: 'stacks' })}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                !glossaryJump && route.view === 'stacks'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Cool Stacks
+            </button>
+            <button
+              type="button"
               onClick={() => navigate({ view: 'setups' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'setups'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                !glossaryJump && route.view === 'setups'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -84,8 +120,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate({ view: 'vocabulary' })}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                route.view === 'vocabulary'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                glossaryJump || route.view === 'vocabulary'
                   ? 'bg-zinc-950 text-white'
                   : 'text-zinc-600 hover:text-zinc-950'
               }`}
@@ -121,32 +157,50 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {route.view === 'landscape' && (
-          <LandscapeMap
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-            onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
-          />
-        )}
+        <div className={glossaryJump ? 'hidden' : undefined}>
+          {route.view === 'landscape' && (
+            <LandscapeMap
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'tool' && (
-          <ToolDetailPage
-            toolId={route.toolId}
-            onBack={() => navigate({ view: 'landscape' })}
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-            onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
-            onOpenGlossary={(termId) => navigate({ view: 'vocabulary', termId })}
-          />
-        )}
+          {route.view === 'tool' && (
+            <ToolDetailPage
+              toolId={route.toolId}
+              onBack={() => navigate({ view: 'landscape' })}
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onSelectSetup={(setupId) => navigate({ view: 'setups', setupId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'setups' && (
-          <SetupsPage
-            initialSetupId={route.setupId}
-            onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
-          />
-        )}
+          {route.view === 'stacks' && (
+            <CoolStacksPage
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
 
-        {route.view === 'vocabulary' && (
-          <VocabularyPage highlightId={route.termId} />
+          {route.view === 'setups' && (
+            <SetupsPage
+              initialSetupId={route.setupId}
+              onSelectTool={(toolId) => navigate({ view: 'tool', toolId })}
+              onOpenGlossary={openGlossaryTerm}
+            />
+          )}
+
+          {route.view === 'vocabulary' && (
+            <VocabularyPage highlightId={route.termId} />
+          )}
+        </div>
+
+        {glossaryJump && (
+          <VocabularyPage
+            highlightId={glossaryJump.termId}
+            onBack={closeGlossaryJump}
+          />
         )}
       </main>
 
