@@ -1,5 +1,152 @@
 ---
-// Owned by P2. Replace this placeholder.
+import ToolPage from '../kit/ToolPage.astro';
+import Question from '../kit/Question';
+import Model from './Model';
+import { sources } from './sources';
+
+const stack = {
+  'Ways in': [
+    { text: 'Web app: select a repository and use Ask to explore or Agent to make changes.', source: sources.firstRun },
+    { text: 'Terminal: run devin --cloud to start a hosted session without working on your local machine.', source: sources.cli },
+    { text: 'API: send a JSON body with prompt to POST /v3/organizations/{org_id}/sessions on api.devin.ai.', source: sources.api },
+    { text: 'Slack: connect the workspace, then tag @Devin to start a session and get updates in the thread.', source: sources.slack },
+    { text: 'Linear: connect your workspace and assign a ticket to Devin. It starts work using the default skill configured for the integration.', source: sources.linear },
+  ],
+  'Signing in': [
+    { text: 'Sign up at app.devin.ai, or ask your admin for access if your company already uses Devin.', source: sources.intro },
+    { text: 'For the CLI, run devin auth login if you are not signed in.', source: sources.cli },
+    { text: 'For a standard organization, provision a service user in Settings > Devin API. Store its key securely and send it as an Authorization: Bearer token.', source: sources.api },
+  ],
+  'Setup': [
+    { text: 'Open Settings > Connections > GitHub and click Connect. Choose the repositories Devin can access and review the requested permissions.', source: sources.github },
+    { text: 'In Settings > DeepWiki, add and index your practice repository. Indexing enables code search, but does not install your project’s dependencies.', source: sources.index },
+    { text: 'Ask Devin to set up its environment for that repository. Review the proposed setup before approving it to build a snapshot.', source: sources.environment },
+    { text: 'For terminal access, install Devin CLI for your operating system before signing in.', source: sources.cliInstall },
+  ],
+  'Configuration': [
+    { text: 'A blueprint describes the machine setup. Use initialize for runtimes and tools, maintenance for dependency updates, and knowledge for commands Devin should know.', source: sources.blueprints },
+    { text: 'Add sensitive values in the blueprint editor’s Secrets tab. Reference them as $VARIABLE_NAME instead of pasting keys into commands or prompts.', source: sources.environment },
+    { text: 'Give a credential the smallest scope that works. Choose from organization, personal, repository, or session secrets.', source: sources.secrets },
+  ],
+  'Costs': [
+    { text: 'Free has limited usage. Pro is $20 per month and Max is $200 per month.', source: sources.plans },
+    { text: 'Teams is a flat $80 per month. That payment goes into a shared pool of prepaid credits.', source: sources.plans },
+    { text: 'Usage reflects work performed and machine time. Enterprise measures usage in Agent Compute Units (ACUs). Self-serve uses included quota or prepaid credits, depending on plan.', source: sources.usage },
+  ],
+  'Limits': [
+    { text: 'Pro has daily and weekly allowances. Max has a weekly allowance without a daily cap. Sessions pause if both your allowance and credits run out.', source: sources.plans },
+    { text: 'Teams members can run up to two concurrent cloud sessions each in Free mode. Other modes are billed as usual.', source: sources.plans },
+    { text: 'You cannot continue a session after 30 days. Start a new session and bring the relevant context with you.', source: sources.issues },
+  ],
+  'Common errors': [
+    { text: 'GitHub shows Configure instead of allowing setup? Check whether the organization is linked to another Devin account before asking an admin to disconnect it.', source: sources.issues },
+    { text: 'Slack says “Unable to proceed with request”? Ask an admin to check for a connection to another Devin organization.', source: sources.issues },
+    { text: 'A Partial snapshot build means some repository setup steps failed. The snapshot still works, but check the affected repository’s blueprint before running its tests.', source: sources.blueprints },
+    { text: 'For the session API, 401 means unauthorized, 403 means forbidden, and 404 means not found. Check the key, its permissions, and the IDs, respectively.', source: sources.session },
+  ],
+};
 ---
-<h1>Devin</h1>
-<p>P2 is building this page.</p>
+<ToolPage
+  name="Devin"
+  summary="Devin is an AI coding agent that can make and test changes in a repository."
+  {stack}
+  useWhen={[
+    'You have a focused bug fix or feature with a test that shows whether it works.',
+    'You can point to the relevant files and review the resulting changes.',
+  ]}
+  avoidWhen={[
+    'You only need to understand the code. Use Ask mode instead of asking for edits.',
+    'No one can define success or review a risky change. Settle the requirements with your team first.',
+    'The project is too broad for one review. Split it into smaller tasks with separate checks.',
+  ]}
+  lastChecked="16 December 2026"
+>
+  <Model slot="model" client:load />
+
+  <div slot="how">
+    <p>Devin sits in the <a href="/">agents layer</a>. An <a href="/concepts/#ai-agent">AI agent</a> acts on a goal instead of only answering questions. <a href={sources.intro}>Devin overview</a></p>
+    <ol>
+      <li><strong>Scope the task.</strong> Pick a <a href="/concepts/#repository">repository</a>. Use Ask to explore and plan without edits, then send the plan to Agent to do the work. <a href={sources.firstRun}>Session modes</a></li>
+      <li><strong>Work on a separate machine.</strong> A hosted <a href="/concepts/#session">session</a> starts from a fresh copy of its environment snapshot. Changes inside a session do not update that snapshot. <a href={sources.environment}>Session environment</a></li>
+      <li><strong>Hand back the change.</strong> Agent mode can edit and run tests. With GitHub connected, Devin can open a <a href="/concepts/#pull-request">pull request</a> and respond to review comments. You decide when to merge. <a href={sources.firstRun}>Agent mode</a> · <a href={sources.github}>GitHub integration</a></li>
+    </ol>
+
+    <h3>A first real task</h3>
+    <p>After the setup below, pick a practice repository in Agent mode. In your <a href="/concepts/#prompt">prompt</a>, name the file, desired result, test command, and anything that must stay unchanged.</p>
+    <blockquote><p>In <code>README.md</code>, add <code>[test command]</code> under “Running tests.” Run that command and open a pull request. Do not change other files.</p></blockquote>
+    <p>Fill in your repository’s actual test command. Check the pull request’s changed files and test evidence before merging. <a href={sources.prompting}>How to write a task</a></p>
+
+    <h3>What to inspect when a session runs</h3>
+    <dl class="inventory">
+      <dt>Progress and activity log</dt>
+      <dd>Open Progress and expand an action to see logged commands, edits, and browser activity. Start here when a task stalls. <a href={sources.tools}>Progress tab</a></dd>
+      <dt>Shell, editor, and browser</dt>
+      <dd>Read the test command and output in Shell. Open the IDE to inspect edits, or the Browser to see the app on Devin’s machine. <a href={sources.tools}>Machine tools</a></dd>
+      <dt>Pull request</dt>
+      <dd>Review the changes on GitHub and ask for corrections in review comments. Check automated tests as well as Devin’s report. <a href={sources.github}>GitHub integration</a></dd>
+      <dt>Session API</dt>
+      <dd>Read the raw session response for <code>status</code> and <code>pull_requests</code>. Use the messages endpoint for a chronological transcript, returned in pages. <a href={sources.session}>Get session</a> · <a href={sources.messages}>List messages</a></dd>
+      <dt>Usage</dt>
+      <dd>Open Session Insights for usage on one run. On self-serve plans, Settings &gt; Usage &amp; limits shows your quota and credit balance. <a href={sources.usage}>Usage guide</a></dd>
+    </dl>
+    <p>Choose work with a clear success check. Narrow an unclear task in Ask mode, or split large work into smaller changes. <a href={sources.choosing}>Task selection guide</a></p>
+    <p>If you need a place for code to run, that is <a href="/tools/modal/">Modal’s layer</a>. Outposts can run Devin’s work on Modal while Devin plans in its own cloud. <a href="/setups/devin-on-modal/">Use them together</a> · <a href={sources.outposts}>Outposts docs</a></p>
+  </div>
+
+  <div slot="exercise">
+    <p>In the Vague task simulation, the request is “Fix the empty-list message.” The pull request changes desktop, but the mobile message was wrong.</p>
+    <Question
+      client:load
+      question="This task gets a poor result. Which detail is missing?"
+      source={sources.prompting}
+      answers={[
+        { label: 'The affected view, expected text, and a test to verify it', correct: true, why: 'Say to fix the mobile list, show “No items yet,” and run the list tests.' },
+        { label: 'A shorter pull request title', why: 'A title does not tell Devin which view to change or how to check it.' },
+        { label: 'Permission to redesign both views', why: 'Wider scope adds work without clarifying the intended fix.' },
+      ]}
+    />
+    <p>Switch to Clear task in the model and step through again. Check which test runs and what the pull request changes.</p>
+  </div>
+
+  <div slot="quiz">
+    <h3>Check your understanding</h3>
+    <Question
+      client:load
+      question="You need to trace how a view loads its data without changing code. Where do you start?"
+      source={sources.firstRun}
+      answers={[
+        { label: 'Ask mode', correct: true, why: 'Ask can explore a repository and help you plan without editing code.' },
+        { label: 'Agent mode to make a change', why: 'You only need an explanation, not a code change.' },
+      ]}
+    />
+    <Question
+      client:load
+      question="Devin says a test passed. Where can you check the command and its output?"
+      source={sources.tools}
+      answers={[
+        { label: 'The session’s Shell history', correct: true, why: 'Shell history shows the commands Devin ran and previews their output.' },
+        { label: 'Settings > Connections', why: 'Connections is where you link other services, not where you check test output.' },
+      ]}
+    />
+    <Question
+      client:load
+      question="You installed a tool during one session. What makes it available in future sessions?"
+      source={sources.blueprints}
+      answers={[
+        { label: 'Add the install step to the blueprint and build a snapshot', correct: true, why: 'New sessions boot from the snapshot, not from the changes made in another session.' },
+        { label: 'Leave the session open', why: 'A new session still starts from its own fresh copy of the snapshot.' },
+      ]}
+    />
+  </div>
+</ToolPage>
+
+<style>
+  .inventory dt { font-weight: 650; }
+  .inventory dd { margin: 0 0 12px; max-width: 68ch; }
+  blockquote {
+    margin-inline: 0;
+    padding: 1px 16px;
+    background: var(--soft);
+    border-radius: var(--radius);
+  }
+</style>

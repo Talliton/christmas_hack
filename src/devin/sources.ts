@@ -1,0 +1,25 @@
+const docs = 'https://docs.devin.ai';
+
+export const sources = {
+  intro: `${docs}/get-started/devin-intro`,
+  firstRun: `${docs}/get-started/first-run`,
+  prompting: `${docs}/essential-guidelines/instructing-devin-effectively`,
+  choosing: `${docs}/essential-guidelines/when-to-use-devin`,
+  cliInstall: `${docs}/cli`,
+  cli: `${docs}/cli/cloud`,
+  github: `${docs}/integrations/gh`,
+  slack: `${docs}/integrations/slack`,
+  linear: `${docs}/integrations/linear`,
+  index: `${docs}/onboard-devin/index-repo`,
+  environment: `${docs}/onboard-devin/environment`,
+  blueprints: `${docs}/onboard-devin/environment/blueprints`,
+  secrets: `${docs}/product-guides/secrets`,
+  plans: `${docs}/admin/billing/self-serve`,
+  usage: `${docs}/admin/billing/usage`,
+  issues: `${docs}/admin/common-issues`,
+  tools: `${docs}/work-with-devin/devin-session-tools`,
+  api: `${docs}/api-reference/getting-started/teams-quickstart`,
+  session: `${docs}/api-reference/v3/sessions/get-organizations-session`,
+  messages: `${docs}/api-reference/v3/sessions/get-organizations-session-messages`,
+  outposts: `${docs}/cloud/outposts/overview`,
+};

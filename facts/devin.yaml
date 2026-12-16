@@ -1,0 +1,123 @@
+tool: devin
+snapshot: 2026-12-16
+claims:
+  - id: devin.intro
+    section: howItWorks
+    claim: "Devin is an AI coding agent that can write, run, and test code."
+    source: https://docs.devin.ai/get-started/devin-intro
+  - id: devin.modes
+    section: howItWorks
+    claim: "Ask mode explores code and helps scope a plan without editing code. Agent mode can implement tasks, run tests, and open pull requests."
+    source: https://docs.devin.ai/get-started/first-run
+  - id: devin.task-scope
+    section: howItWorks
+    claim: "Give Devin context, scope, and specific success criteria to reduce guessing."
+    source: https://docs.devin.ai/essential-guidelines/instructing-devin-effectively
+  - id: devin.session-state
+    section: howItWorks
+    claim: "A hosted session starts on a fresh copy of its environment snapshot. Changes to the session machine do not update that snapshot."
+    source: https://docs.devin.ai/onboard-devin/environment
+  - id: devin.web-account
+    section: signingIn
+    claim: "Sign up at app.devin.ai, or request access from your admin if your company already uses Devin."
+    source: https://docs.devin.ai/get-started/devin-intro
+  - id: devin.cli-cloud
+    section: waysIn
+    claim: "Use devin auth login to sign in and devin --cloud to start a cloud session from the CLI."
+    source: https://docs.devin.ai/cli/cloud
+  - id: devin.cli-install
+    section: setup
+    claim: "Install Devin CLI for your operating system to use it from a terminal."
+    source: https://docs.devin.ai/cli
+  - id: devin.api-access
+    section: signingIn
+    claim: "For a standard organization, provision a service user in Settings > Devin API and send its API key as a Bearer token."
+    source: https://docs.devin.ai/api-reference/getting-started/teams-quickstart
+  - id: devin.api-create
+    section: waysIn
+    claim: "Post a prompt to /v3/organizations/{org_id}/sessions to create an organization session."
+    source: https://docs.devin.ai/api-reference/getting-started/teams-quickstart
+  - id: devin.github
+    section: setup
+    claim: "Connect GitHub in Settings > Connections and choose which repositories the GitHub App can access. Devin can open pull requests and reply to review comments."
+    source: https://docs.devin.ai/integrations/gh
+  - id: devin.slack
+    section: waysIn
+    claim: "After connecting Slack, tag @Devin to start a session and get updates in the thread."
+    source: https://docs.devin.ai/integrations/slack
+  - id: devin.linear
+    section: waysIn
+    claim: "After connecting Linear, assign a ticket to Devin to start work using the integration's default skill."
+    source: https://docs.devin.ai/integrations/linear
+  - id: devin.indexing
+    section: setup
+    claim: "Indexing a repository in Settings > DeepWiki enables code search and is separate from environment setup."
+    source: https://docs.devin.ai/onboard-devin/index-repo
+  - id: devin.environment-setup
+    section: setup
+    claim: "Devin can propose a blueprint for a connected repository. Review its setup suggestions before approving them for a snapshot build."
+    source: https://docs.devin.ai/onboard-devin/environment
+  - id: devin.blueprint
+    section: configuration
+    claim: "Use initialize for runtimes and tools, maintenance for dependencies, and knowledge to tell Devin how to lint, build, and test."
+    source: https://docs.devin.ai/onboard-devin/environment/blueprints
+  - id: devin.secrets
+    section: configuration
+    claim: "Devin supports organization, personal, repository, and session secrets. Use the smallest scope that covers the task."
+    source: https://docs.devin.ai/product-guides/secrets
+  - id: devin.blueprint-secrets
+    section: configuration
+    claim: "Add sensitive values in the blueprint editor's Secrets tab and reference them as environment variables."
+    source: https://docs.devin.ai/onboard-devin/environment
+  - id: devin.plans
+    section: costs
+    claim: "Free has limited usage. Pro costs $20 per month, Max costs $200 per month, and Teams adds its flat $80 monthly charge to shared credits."
+    source: https://docs.devin.ai/admin/billing/self-serve
+  - id: devin.metering
+    section: costs
+    claim: "Devin meters work and machine time. Enterprise uses Agent Compute Units (ACUs), while self-serve usage draws from included quota or on-demand credits."
+    source: https://docs.devin.ai/admin/billing/usage
+  - id: devin.quotas
+    section: limits
+    claim: "Pro has daily and weekly allowances. Max has a weekly allowance without a daily cap. Sessions pause when allowance and credits both run out."
+    source: https://docs.devin.ai/admin/billing/self-serve
+  - id: devin.teams-free-mode
+    section: limits
+    claim: "On Teams, each member can run two concurrent cloud sessions in Free mode."
+    source: https://docs.devin.ai/admin/billing/self-serve
+  - id: devin.expiration
+    section: limits
+    claim: "Devin sessions cannot be continued after 30 days. Start a new session and share the context again."
+    source: https://docs.devin.ai/admin/common-issues
+  - id: devin.connection-errors
+    section: commonErrors
+    claim: "GitHub showing Configure can indicate an existing connection. Slack's Unable to proceed with request means the workspace is connected to another Devin organization."
+    source: https://docs.devin.ai/admin/common-issues
+  - id: devin.blueprint-errors
+    section: commonErrors
+    claim: "A Partial snapshot build can still be usable even though some repositories' setup steps failed."
+    source: https://docs.devin.ai/onboard-devin/environment/blueprints
+  - id: devin.inspect-machine
+    section: howItWorks
+    claim: "A session exposes Shell commands and outputs, the IDE, the Browser, and an activity log in the Progress tab."
+    source: https://docs.devin.ai/work-with-devin/devin-session-tools
+  - id: devin.inspect-session
+    section: howItWorks
+    claim: "The v3 organization session endpoint returns status and pull requests. Its documented errors include 401 Unauthorized, 403 Forbidden, and 404 Not Found."
+    source: https://docs.devin.ai/api-reference/v3/sessions/get-organizations-session
+  - id: devin.inspect-messages
+    section: howItWorks
+    claim: "Use the session messages endpoint for a chronological, paginated chat transcript."
+    source: https://docs.devin.ai/api-reference/v3/sessions/get-organizations-session-messages
+  - id: devin.inspect-usage
+    section: howItWorks
+    claim: "Session Insights shows per-session usage. Self-serve users can check quota and credits in Settings > Usage & limits."
+    source: https://docs.devin.ai/admin/billing/usage
+  - id: devin.when-to-use
+    section: choosing
+    claim: "Choose work with verifiable outcomes. Scope unclear work in Ask mode first and split large projects into smaller tasks."
+    source: https://docs.devin.ai/essential-guidelines/when-to-use-devin
+  - id: devin.outposts
+    section: choosing
+    claim: "With Outposts, planning stays in Devin's cloud and execution runs on external infrastructure, such as Modal."
+    source: https://docs.devin.ai/cloud/outposts/overview
