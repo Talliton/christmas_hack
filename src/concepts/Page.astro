@@ -1,6 +1,41 @@
 ---
-// Owned by P3. Keep every id below: other pages already link to them.
-const ids = ['large-language-model', 'prompt', 'ai-agent', 'session', 'sandbox', 'container', 'image', 'serverless', 'cold-start', 'volume', 'secret', 'environment-variable', 'control-plane-and-data-plane', 'queue', 'repository', 'pull-request', 'gpu', 'fine-tuning', 'api', 'endpoint', 'deployment', 'cli'];
+const terms = [
+  ['large-language-model', 'Large language model', 'An AI model trained on lots of text to predict what comes next. It can use that ability to answer questions or write code.'],
+  ['prompt', 'Prompt', 'The instruction, question, or other input you give an AI system to guide its response.'],
+  ['ai-agent', 'AI agent', 'Software that uses an AI model to decide what to do next and uses tools to take steps toward a goal.'],
+  ['session', 'Session', 'One period of work with a tool, during which it can keep track of what has happened so far.'],
+  ['sandbox', 'Sandbox', 'A controlled space for running code. It limits what that code can reach or change outside the space.'],
+  ['container', 'Container', 'An isolated place where a program runs with the software it needs, while sharing the host machine’s operating system kernel.'],
+  ['image', 'Image', 'A packaged starting point for a container, with files, software, and settings ready to use.'],
+  ['serverless', 'Serverless', 'A way to run code without managing the servers yourself. A provider handles the machines and makes computing power available to your code.'],
+  ['cold-start', 'Cold start', 'The extra wait when a system needs to prepare a fresh environment before your code can run.'],
+  ['volume', 'Volume', 'Storage that can keep files after the program or container using them stops.'],
+  ['secret', 'Secret', 'A sensitive value, such as an access key or password, that should be stored securely and shared only where needed.'],
+  ['environment-variable', 'Environment variable', 'A named value supplied to a running program, often to configure it without changing its code.'],
+  ['control-plane-and-data-plane', 'Control plane and data plane', 'The control plane manages the system and decides what should happen. The data plane carries out the work or processes the traffic.'],
+  ['queue', 'Queue', 'A waiting list of jobs that a worker can pick up when it has room to do more work.'],
+  ['repository', 'Repository', 'A project’s files together with the recorded history of changes to them.'],
+  ['pull-request', 'Pull request', 'A proposal to merge code changes into a project. It gives others a place to review and discuss the changes before accepting them.'],
+  ['gpu', 'GPU', 'A graphics processing unit is a chip that does many calculations at once. That makes it useful for graphics and for training or running AI models.'],
+  ['fine-tuning', 'Fine-tuning', 'Training an existing model further on selected examples to adapt it to a task or style.'],
+  ['api', 'API', 'An application programming interface is a set of rules that lets one piece of software request data or actions from another.'],
+  ['endpoint', 'Endpoint', 'A specific address where a service receives a request, such as a URL for fetching a list of jobs.'],
+  ['deployment', 'Deployment', 'The process of putting a version of software into an environment where people or other programs can use it.'],
+  ['cli', 'CLI', 'A command-line interface lets you use a tool by typing commands into a terminal.'],
+];
 ---
 <h1>AI words explained</h1>
-{ids.map((id) => <section id={id}><h2>{id.replaceAll('-', ' ')}</h2><p>P3 is writing this definition.</p></section>)}
+<p>Look up words you’ll see on the map, in the simulations, and in the setup guide.</p>
+
+{terms.map(([id, name, definition]) => (
+  <section id={id}>
+    <h2>{name}</h2>
+    <p>{definition}</p>
+  </section>
+))}
+
+<style>
+  section { scroll-margin-top: 24px; }
+  h2 { margin-top: 32px; }
+  section p { margin: 0; }
+</style>
