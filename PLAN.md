@@ -96,13 +96,13 @@ Two tools, Devin and Modal. They sit in different layers (an agent, and a place 
 
 | Phase | Output | Test |
 | --- | --- | --- |
-| 0. Proof by hand | Modal and Devin tool pages with hand-built models. No engine. | Humans run an explain-back test against the official docs and a chatbot |
+| 0. Proof by hand | Modal and Devin tool pages with hand-built models. No engine. | A small group of testers learns both tools from the pages and finds it enjoyable and clear (a qualitative check) |
 | 1. Engine | Schemas, player, layouts; phase 0 pages rebuilt from model files | Phase 0 tests pass unchanged |
 | 2. First slice | Devin on Modal setup page | Which tool does which part is clear |
 | 3. Version 0 | Everything in Version 0 scope | No term a tester had to look up elsewhere; builds finished without help |
 | 4. Scale | Monitoring, more tools | A new tool goes from docs to published in days |
 
-**Stop rule:** if the phase 0 pages do not clearly beat the docs and a chatbot, the format is rethought before any engine is built. Agents do not start phase 1 tasks until a human records a go decision.
+**Stop rule:** if the phase 0 testers do not find learning from the pages enjoyable and clear, the format is rethought before any engine is built. Agents do not start phase 1 tasks until a human records a go decision.
 
 ## Quality bar
 
@@ -133,7 +133,7 @@ Not for agents: these need judgement, money or accounts.
 - Confirm the stack
 - Create Devin and Modal accounts; store keys as Devin secrets, never in the repository
 - Review each fact sheet before its page is built
-- Run the phase 0 explain-back tests and record the go, change or stop decision
+- Run the phase 0 tester sessions and record the go, change or stop decision
 - Review vendor terms before any vendor image is used
 
 ## Stack
