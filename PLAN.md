@@ -183,9 +183,6 @@ Not for agents: these need judgement, money or accounts. Each is a gate in the t
 PLAN.md                                 this file
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs, one markdown file per page
 facts/<tool>.yaml                       fact sheets: claims, each with a snapshot URL
-||||||| 3942826:PLAN.md
-PLAN.md                               this file
-docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs as markdown
 content/
   map.yaml                              layers of the map
   tools/ concepts/ setups/ tutorials/ exercises/ builds/   one .mdx per page
@@ -313,11 +310,6 @@ The phase 0 hand-built players (T04, T05b) and the engine player (T07) expose th
 | T02 | Ingest script for both docs sources into a dated snapshot (format in "Docs snapshots"); diff script | T01, H3 | Snapshot committed; every page has its own file and URL; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet (`facts/modal.yaml`) | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every source URL is in the snapshot index; H4 done |
 | T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; follows the player test contract; a Playwright test clicks through it by test id and by keyboard |
-||||||| 3942826:PLAN.md
-| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
-| T02 | Ingest script for both docs sources into a dated snapshot; diff script | T01 | Snapshot committed; a rerun makes a new dated folder; diff lists changed pages |
-| T03 | Modal fact sheet: claims for the tool page, each with a snapshot URL | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every claim's URL exists in the snapshot; a human has reviewed it |
-| T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
 | T05a | Devin fact sheet, as T03 | T02 | Same as T03, for Devin |
 | T05b | Devin tool page with a hand-built model, as T04 | T05a | Same as T04; the model plays task, plan, work in its machine, pull request |
 | T06 | Zod schemas for all page types, fact sheets and the model format | T01, H5 go | Fixture pages with a missing field, a broken slug or an unknown claim id fail the build |
