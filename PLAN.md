@@ -1,4 +1,4 @@
-# AGENTS.md: a playable map of AI tools
+# PLAN.md: a playable map of AI tools
 
 This file is the single source of truth for coding agents building this project. Part 1 says what we are building and why. Part 2 says how to build it, task by task. Read all of Part 1 before your first task: most judgement calls in Part 2 are settled by it.
 
@@ -169,7 +169,7 @@ Not for agents: these need judgement, money or accounts.
 ## Repository layout
 
 ```text
-AGENTS.md                               this file
+PLAN.md                                 this file
 docs-snapshots/<vendor>/<YYYY-MM-DD>/   vendor docs as markdown
 content/
   map.yaml                              layers of the map and which tools sit in each
@@ -228,7 +228,7 @@ A setup's model lists the tool models it joins and a `links` map saying which ac
 
 | ID | Task | Depends on | Done when |
 | --- | --- | --- | --- |
-| T01 | Repository skeleton: stack, `pnpm check`, CI, this AGENTS.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
+| T01 | Repository skeleton: stack, `pnpm check`, CI, this PLAN.md at the root | none | CI runs `pnpm check` green; an empty home page builds |
 | T02 | Ingest script for both docs sources into a dated snapshot; diff script | T01 | Snapshot committed; a rerun makes a new dated folder; diff lists changed pages |
 | T03 | Modal fact sheet: claims for the tool page, each with a snapshot URL | T02 | Covers every item in "Depth: practical and deep" (how it works, ways in, auth, setup, configuration, integrations, pricing, limits, errors, operation, choosing); every claim's URL exists in the snapshot; a human has reviewed it |
 | T04 | Modal tool page with a hand-built model (phase 0, no engine) | T03 | Every tool-page field shows except the quiz (T19), including a full "In your stack" section; the model plays call, start, run, idle, scale to zero, with each step's source; labelled a simplification; actors, steps and player controls carry stable `data-testid` hooks, listed in the pull request; a Playwright test clicks through it using only those hooks |
