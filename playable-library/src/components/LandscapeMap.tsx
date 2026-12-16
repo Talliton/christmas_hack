@@ -189,13 +189,12 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
         </div>
 
         <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-zinc-950 leading-[1.08] mb-4">
-          Understand every AI tool by{' '}
-          <span className="text-zinc-500">playing with it.</span>
+          Build your perfect <span className="text-zinc-500">AI stack</span>
         </h1>
 
         <p className="text-base text-zinc-600 leading-relaxed max-w-2xl">
-          Move your cursor over any icon to see what it is and what pairs with it. Click any
-          tool to try a simple 30-second simulation—no account needed.
+          Hover any tool to trace what pairs with it. Click any tool for a 30-second
+          plain-English overview and short demo clip—no account needed.
         </p>
       </section>
 
@@ -239,10 +238,10 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
           <div className="text-xs text-zinc-500 flex items-center gap-3 whitespace-nowrap">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Playable model ready
+              Demo clip &amp; guide ready
             </span>
             <span className="text-zinc-300">·</span>
-            <span>Hover icons to reveal names</span>
+            <span>Hover any tool to trace pairings</span>
           </div>
         )}
       </div>
@@ -332,8 +331,8 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                   )}
                 </div>
 
-                {/* Icon-Only Nodes Row (names reveal smoothly on hover) */}
-                <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+                {/* Tool Nodes Row (icon + visible name) */}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                   {layerTools.map((tool) => {
                     const isHighlighted =
                       highlightedToolIds === null || highlightedToolIds.has(tool.id);
@@ -360,9 +359,9 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                           onFocus={() => setHoveredTool(tool.id)}
                           onBlur={() => setHoveredTool(null)}
                           onClick={() => onSelectTool(tool.id)}
-                          className={`group relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-2xl border flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                          className={`group relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-200 cursor-pointer ${
                             isDirectlyHovered
-                              ? 'bg-zinc-950 text-white border-zinc-950 shadow-museum-hover -translate-y-1 scale-105 ring-4 ring-zinc-950/10'
+                              ? 'bg-zinc-950 text-white border-zinc-950 shadow-museum-hover -translate-y-0.5 ring-4 ring-zinc-950/10'
                               : isConnectedPartner || isPresetSelected
                               ? 'bg-white text-zinc-950 border-zinc-900 shadow-museum'
                               : isHighlighted
@@ -370,46 +369,39 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
                               : 'bg-white/80 text-zinc-400 border-zinc-200/50 opacity-30'
                           }`}
                         >
-                          <ToolIcon toolId={tool.id} className="w-6 h-6" />
+                          <ToolIcon toolId={tool.id} className="w-4 h-4 shrink-0" />
+                          <span className="text-xs font-semibold whitespace-nowrap">
+                            {tool.name}
+                          </span>
 
-                          {/* Subtle emerald dot for playable models */}
+                          {/* Subtle emerald dot for tools with demo clips & guides */}
                           {tool.hasPlayableModel && (
                             <span
-                              className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full transition-transform ${
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 transition-transform ${
                                 isDirectlyHovered
                                   ? 'bg-emerald-400 scale-110'
                                   : 'bg-emerald-500'
                               }`}
-                              title="Playable model ready"
+                              title="30-second demo clip ready"
                             />
                           )}
                         </button>
 
-                        {/* Floating Name + Role Tooltip on Cursor Hover */}
+                        {/* Floating Role Tooltip on Cursor Hover */}
                         {isDirectlyHovered && (
                           <div
                             role="tooltip"
-                            className="animate-fade-in pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 z-50 whitespace-nowrap rounded-xl bg-zinc-950 text-white px-3 py-2 shadow-museum-hover"
+                            className="animate-fade-in pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-50 whitespace-nowrap rounded-xl bg-zinc-950 text-white px-3 py-1.5 shadow-museum-hover"
                           >
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-semibold">{tool.name}</span>
+                            <div className="flex items-center gap-1.5 text-[11px] text-zinc-200">
+                              <span>{tool.shortRole}</span>
                               {tool.hasPlayableModel && (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-medium uppercase tracking-wider">
                                   <Play className="w-2 h-2 fill-current" />
-                                  Play
+                                  Demo
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-zinc-400 mt-0.5">
-                              {tool.shortRole}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Subtle mini-label on connected partner icons when tracing */}
-                        {(isConnectedPartner || isPresetSelected) && !isDirectlyHovered && (
-                          <div className="animate-fade-in pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-1.5 z-30 whitespace-nowrap rounded-md bg-white/95 border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-800 shadow-xs">
-                            {tool.name}
                           </div>
                         )}
                       </div>
@@ -455,7 +447,7 @@ export const LandscapeMap: React.FC<LandscapeMapProps> = ({
           ) : (
             <div className="flex flex-wrap items-center justify-between w-full gap-2 text-xs text-zinc-500">
               <span>
-                Move your cursor over any icon to reveal its name and trace what pairs with it.
+                Hover any tool to trace what pairs with it, or click to see what it does in 30 seconds.
               </span>
               <span className="font-mono-code text-[11px] text-zinc-400">
                 {TOOLS.length} tools · {CONNECTIONS.length} stack pairings

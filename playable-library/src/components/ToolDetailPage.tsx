@@ -19,7 +19,9 @@ import {
 import { TOOL_MAP, LAYERS, CONNECTIONS } from '../data/landscape';
 import { SIMULATIONS } from '../data/simulations';
 import { TOOL_GUIDES } from '../data/toolGuides';
+import { TOOL_DEMOS } from '../data/demos';
 import { ToolIcon } from './ToolIcon';
+import { ShortDemoPlayer } from './ShortDemoPlayer';
 import { PlayableModel } from './PlayableModel';
 import { SelfCheck } from './SelfCheck';
 import { Term } from './Term';
@@ -42,12 +44,14 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
   onOpenGlossary,
 }) => {
   const [depth, setDepth] = useState<DepthTab>('30s');
+  const [showSandbox, setShowSandbox] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const tool = TOOL_MAP[toolId];
   const layer = LAYERS.find((l) => l.id === tool?.layer);
   const sim = SIMULATIONS[toolId];
   const guide = TOOL_GUIDES[toolId];
+  const demo = TOOL_DEMOS[toolId];
 
   const connectedTools = useMemo(() => {
     if (!tool) return [];
@@ -82,7 +86,7 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
   };
 
   const depthTabs: Array<{ id: DepthTab; label: string; sub: string }> = [
-    { id: '30s', label: '30 seconds', sub: 'Playable model' },
+    { id: '30s', label: '30 seconds', sub: 'What it does & clip' },
     { id: '5m', label: '5 minutes', sub: 'Visual guide & quiz' },
     { id: 'stack', label: 'In your stack', sub: 'How it fits & costs' },
     { id: 'build', label: 'Build it', sub: guide?.realBuild.duration ?? '~15 min' },
@@ -192,10 +196,34 @@ export const ToolDetailPage: React.FC<ToolDetailPageProps> = ({
             </div>
           </div>
 
-          {/* Tab 1: 30 seconds — Playable Model */}
+          {/* Tab 1: 30 seconds — Plain-English Explanation + Video-Style Short Demo Clip */}
           {depth === '30s' && (
             <div className="space-y-6 animate-fade-in">
-              <PlayableModel simulation={sim} />
+              {demo ? (
+                <ShortDemoPlayer demo={demo} toolName={tool.name} />
+              ) : (
+                <PlayableModel simulation={sim} />
+              )}
+
+              {/* Optional interactive sandbox toggle for curious learners */}
+              {demo && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-zinc-50/80 px-5 py-3.5">
+                    <div className="text-xs sm:text-sm text-zinc-600">
+                      Want to toggle the settings yourself and see what changes?
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowSandbox((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 text-zinc-900 text-xs font-medium hover:border-zinc-400 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      {showSandbox ? 'Hide interactive sandbox' : 'Try interactive sandbox'}
+                    </button>
+                  </div>
+                  {showSandbox && <PlayableModel simulation={sim} />}
+                </div>
+              )}
 
               <div className="flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-5 py-4">
                 <div className="text-xs sm:text-sm text-zinc-600">
