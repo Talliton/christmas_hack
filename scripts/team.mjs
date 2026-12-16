@@ -8,7 +8,7 @@ const LANES = {
   2: ['src/devin/', 'facts/devin.yaml', 'progress/P2.md'],
   3: ['src/map/', 'src/concepts/', 'src/setup/', 'demo/', 'README.md', 'progress/P3.md'],
 };
-const FRAMEWORK = ['AGENTS.md', 'PLAN.md', 'decisions', 'src/kit', 'src/layouts', 'src/pages', 'src/styles', 'scripts', '.github',
+const FRAMEWORK = ['AGENTS.md', 'PLAN.md', 'plan_light.md', 'decisions', 'src/kit', 'src/layouts', 'src/pages', 'src/styles', 'scripts', '.github',
   'package.json', 'pnpm-lock.yaml', 'astro.config.mjs', 'tsconfig.json', '.gitignore'];
 
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trimEnd();
